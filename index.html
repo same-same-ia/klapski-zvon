@@ -252,6 +252,8 @@ details.more > .field + .field { margin-top: 14px; }
 .pu-play { border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); width: 52px; height: 40px; font-size: 1.1rem; }
 .pu-play[aria-pressed="true"] { background: var(--bronze); }
 .pu-seg { flex: 1 1 9rem; max-width: 14rem; }
+.pu-names { flex: 0 0 auto; }
+.pu-names button { padding: 8px 6px; font-size: 0.85rem; min-width: 2.6rem; }
 .pu-seg button { padding: 8px 4px; font-size: 0.85rem; }
 .pu-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-height: 2.6rem; padding: 4px 2px; }
 .pu-status .chord { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; }
@@ -289,7 +291,7 @@ details.more > .field + .field { margin-top: 14px; }
   .pu-btn { min-width: 36px; height: 36px; }
   .pu-play { width: 46px; height: 36px; }
   .pu-key span { min-width: 4rem; font-size: 1.05rem; }
-  .pu-seg button { padding: 6px 4px; }
+  .pu-seg button, .pu-names button { padding: 6px 4px; }
   .pu-status { min-height: 0; gap: 0 10px; padding: 0 2px; line-height: 1.25; }
   .pu-status .chord { font-size: 1.2rem; }
   .pu-status .rg { font-size: 1.05rem; }
@@ -309,7 +311,6 @@ details.more > .field + .field { margin-top: 14px; }
 <div class="wrap">
   <header>
     <h1>Klapski zvon</h1>
-    <p>Koji alikvoti akorda padaju u formante samoglasnika i zato zazvone kao dodatni glas iznad akorda. Upišite akord, odaberite samoglasnik i slušajte.</p>
   </header>
 
   <nav class="tabs" aria-label="Dijelovi stranice">
@@ -337,6 +338,11 @@ details.more > .field + .field { margin-top: 14px; }
           <button data-v="songs" aria-pressed="false">Pjesme</button>
         </div>
         <div class="bank-tools" id="bankTools"></div>
+        <span class="label" id="namesLab">Imena akorda</span>
+        <div class="seg two" role="group" aria-labelledby="namesLab" id="names">
+          <button data-v="abc" aria-pressed="true">Abeceda</button>
+          <button data-v="deg" aria-pressed="false">Stupnjevi</button>
+        </div>
         <span class="label" id="presetsTitle">Harmonizacije tona 1. tenora u <span id="presetsKey">As-duru</span></span>
         <div class="presets" id="presets"></div>
         <p class="hint">Transpozicija ostaje kakva jest, pa se stupnjevi mogu prolaziti i u drugom tonalitetu.</p>
@@ -467,6 +473,10 @@ details.more > .field + .field { margin-top: 14px; }
       <button class="pu-btn" id="puUp" aria-label="Poluton više">+</button>
     </div>
     <button class="pu-play" id="puPlay" aria-pressed="false">▶</button>
+    <div class="seg two pu-names" role="group" aria-label="Imena akorda" id="puNames">
+      <button data-v="abc" aria-pressed="true" aria-label="abeceda">ABC</button>
+      <button data-v="deg" aria-pressed="false" aria-label="stupnjevi">I–V</button>
+    </div>
     <div class="seg two pu-seg" role="group" aria-label="Ugađanje" id="puTun">
       <button data-v="just" aria-pressed="true">Čisto</button>
       <button data-v="et" aria-pressed="false">Temp.</button>
@@ -501,10 +511,30 @@ details.more > .field + .field { margin-top: 14px; }
   const VOWELS = ["u", "o", "a", "e", "i"];
   const FMAX = 5000, FMIN_PLOT = 60, TOL = 6, DBR = 48, RING_COLORS = 8, SCORE_ZOOM = 2.2;
   const JUST = [1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 7/4, 15/8];
-  // Spelling follows the key: flats in flat keys (klapa's usual As-dur, Es-dur, B-dur...), sharps in sharp keys.
-  const PC_FLAT = ["c", "des", "d", "es", "e", "f", "ges", "g", "as", "a", "b", "h"];
-  const PC_SHARP = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "h"];
-  let PC = PC_FLAT;
+  // ---------- spelling ----------
+  // Every note and chord is spelled as a step of the current key, the way a score writes it. The chords are
+  // stored as written in A-flat major; transposing moves the letter and the pitch together, so Fis-dur gets
+  // eis, dis-mol and Cis-dur (not f, es-mol, Des-dur), Des-dur gets ces, and so on.
+  const mod = (a, n) => ((a % n) + n) % n;
+  const LETTERS = ["c", "d", "e", "f", "g", "a", "h"], NAT = [0, 2, 4, 5, 7, 9, 11];
+  // A-flat major spelling of each pitch class as [letter, accidental]. Outside the scale:
+  // a = raised I, d = raised IV, e = raised V, h = raised II, ges = lowered VII.
+  const REF = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+  // Tonic of each major key by pitch class, as klapa scores name it (only 6 is a choice: Fis, not Ges).
+  const TONIC = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+  const letterShift = trans => TONIC[mod(8 + trans, 12)][0] - 5;   // A-flat is letter 5
+  function spellName(L, acc) {        // lower-case Croatian/German name: c, cis, ces, b, h, his, eis, fisis...
+    const l = LETTERS[L];
+    if (acc >= 0) return l + "is".repeat(acc);
+    if (l === "h") return acc === -1 ? "b" : "heses";
+    return l + (l === "a" || l === "e" ? "s" : "es") + "es".repeat(-acc - 1);
+  }
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  function spell(midi, trans) {       // { L, acc, oct } of a sounding pitch in the key trans semitones from A-flat major
+    const pc = mod(midi, 12), L = mod(REF[mod(pc - trans, 12)][0] + letterShift(trans), 7);
+    const acc = mod(pc - NAT[L] + 6, 12) - 6;
+    return { L, acc, oct: Math.floor((midi - acc) / 12) - 1 };
+  }
   const NAMES = {
     m: { 1: ["glas"], 2: ["bas", "tenor"], 3: ["bas", "bariton", "tenor"], 4: ["bas", "bariton", "2. tenor", "1. tenor"],
          5: ["bas", "bariton", "2. tenor", "1. tenor", "5. glas"], 6: ["2. bas", "1. bas", "bariton", "2. tenor", "1. tenor", "6. glas"] },
@@ -513,7 +543,7 @@ details.more > .field + .field { margin-top: 14px; }
   };
 
   // ---------- state ----------
-  const state = { chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, playMode: "hold", tab: "analiza", muted: [], custom: { m: {}, f: {} } };
+  const state = { chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, playMode: "hold", names: "abc", tab: "analiza", muted: [], custom: { m: {}, f: {} } };
   const KEY = "klapski-zvon-v1";
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -521,7 +551,7 @@ details.more > .field + .field { margin-top: 14px; }
     if (!state.custom || !state.custom.m) state.custom = { m: {}, f: {} };
   } catch (e) { /* storage unavailable */ }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, playMode: state.playMode, tab: state.tab, custom: state.custom })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, playMode: state.playMode, names: state.names, tab: state.tab, custom: state.custom })); } catch (e) { /* ignore */ }
   }
 
   // ---------- music helpers ----------
@@ -553,9 +583,9 @@ details.more > .field + .field { margin-top: 14px; }
     out.sort((a, b) => a - b);
     return { notes: out };
   }
-  function noteName(midi) {
-    const pc = ((midi % 12) + 12) % 12, oct = Math.floor(midi / 12) - 1;
-    const n = PC[pc];
+  function noteName(midi, trans = state.trans) {
+    const { L, acc, oct } = spell(midi, trans);
+    const n = spellName(L, acc);
     if (oct >= 3) return n + (oct > 3 ? String(oct - 3) : "");
     const N = n[0].toUpperCase() + n.slice(1);
     if (oct === 2) return N;
@@ -669,29 +699,29 @@ details.more > .field + .field { margin-top: 14px; }
   const ringKey = c => `r${Math.round(c.f)}`;
 
   // Harmonisations of each 1st-tenor degree in A-flat major, as sung spontaneously in klapa.
+  // Melody degrees are plain numbers (1 = as, 8 = as1); chord degrees are Roman numerals (see romanOf).
   // A fourth field marks degrees that klapa reaches only in keys below A-flat major.
   const HARM = [
-    ["I", "as", [["f-mol", "F c f as"]]],
-    ["II", "b", [["Es-dur", "Es es g b"]]],
-    ["III", "c1", [["As-dur", "As es as c1"], ["f-mol", "F f as c1"]]],
-    ["IV", "des1", [["b-mol", "B f b des1"], ["Es7", "es g b des1"]]],
-    ["V", "es1", [["As-dur", "As as c1 es1"], ["c-mol", "c g c1 es1"], ["F7", "f a c1 es1"]]],
-    ["VI", "f1", [["b-mol", "B b des1 f1"], ["Des-dur", "des as des1 f1"], ["Es9", "es g des1 f1"]]],
-    ["VII", "g1", [["c-mol", "c c1 es1 g1"], ["Es-dur", "es b es1 g1"]]],
-    ["VIII", "as1", [["Des-dur", "des des1 f1 as1"], ["f-mol", "f c1 f1 as1"]]],
-    ["IX", "b1", [["Es-dur", "es es1 g1 b1"]], "low"],
-    ["X", "c2", [["As-dur", "as es1 as1 c2"]], "low"]
+    ["1", "as", [["f-mol", "F c f as"]]],
+    ["2", "b", [["Es-dur", "Es es g b"]]],
+    ["3", "c1", [["As-dur", "As es as c1"], ["f-mol", "F f as c1"]]],
+    ["4", "des1", [["b-mol", "B f b des1"], ["Es7", "es g b des1"]]],
+    ["5", "es1", [["As-dur", "As as c1 es1"], ["c-mol", "c g c1 es1"], ["F7", "f a c1 es1"]]],
+    ["6", "f1", [["b-mol", "B b des1 f1"], ["Des-dur", "des as des1 f1"], ["Es9", "es g des1 f1"]]],
+    ["7", "g1", [["c-mol", "c c1 es1 g1"], ["Es-dur", "es b es1 g1"]]],
+    ["8", "as1", [["Des-dur", "des des1 f1 as1"], ["f-mol", "f c1 f1 as1"]]],
+    ["9", "b1", [["Es-dur", "es es1 g1 b1"]], "low"],
+    ["10", "c2", [["As-dur", "as es1 as1 c2"]], "low"]
   ];
   // ---------- chord banks ----------
   // "common": the degree table above. "all": every chord in the table plus the viewer's own, grouped by top note.
   // "songs": the viewer's song lists; inside a song only its chords, in the order entered.
   // Voicings are stored as written in A-flat major; the transposition slider moves them all.
-  const voicingOf = ns => ns.map(noteName).join(" ");
+  const voicingOf = ns => ns.map(n => noteName(n, 0)).join(" ");   // stored as written in A-flat major
   const SCALE = [0, 2, 4, 5, 7, 9, 11];
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"];
-  function degreeOf(topMidi) {          // degree above small-octave as (I) in A-flat major, or "" when not in the scale
+  function degreeOf(topMidi) {          // melody degree above small-octave as (1) in A-flat major, or "" when not in the scale
     const d = topMidi - 56; if (d < 0) return "";
-    const k = SCALE.indexOf(d % 12); return k < 0 ? "" : (ROMAN[Math.floor(d / 12) * 7 + k] || "");
+    const k = SCALE.indexOf(d % 12); return k < 0 ? "" : String(Math.floor(d / 12) * 7 + k + 1);
   }
   const knownName = ns => {
     const key = ns.join(",");
@@ -771,18 +801,37 @@ details.more > .field + .field { margin-top: 14px; }
       }
     }
   }
-  // Root names of the key: pitch class -> major-key spelling used in klapa scores.
-  const KEY_NAMES = ["C", "Des", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"];
-  const keyName = trans => KEY_NAMES[(((8 + trans) % 12) + 12) % 12];
-  // Moves a chord name such as "Es-dur", "f-mol", "Es7" or "Es9" by trans semitones.
-  function transName(name, trans) {
-    const m = name.match(/^([A-Ha-h](?:is|es|s)?)(.*)$/);
-    if (!m) return name;
-    const pcOf = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 10 };
-    const pc = pcOf[m[1][0].toLowerCase()] + (/is$/.test(m[1]) ? 1 : /s$/.test(m[1]) && m[1].length > 1 ? -1 : 0);
-    const root = KEY_NAMES[(((pc + trans) % 12) + 12) % 12];
-    return (m[1][0] === m[1][0].toLowerCase() ? root.toLowerCase() : root) + m[2];
+  const keyName = trans => cap(spellName(...TONIC[mod(8 + trans, 12)]));
+  // A chord name such as "Es-dur", "f-mol", "Es7" or "Es9": root (upper case = major, lower = minor) and the rest.
+  // Anything else (a name the viewer typed, e.g. "Završni") is not a chord name and is never transposed.
+  function parseChordName(name) {
+    const m = (name || "").match(/^([A-Ha-h])(is|es|s)?((?:-dur|-mol)?(?:[0-9].*)?)$/);
+    if (!m) return null;
+    const l = m[1].toLowerCase();
+    let L, acc;
+    if (l === "b") { if (m[2]) return null; L = 6; acc = -1; }
+    else { L = LETTERS.indexOf(l); acc = m[2] === "is" ? 1 : m[2] ? -1 : 0; if (m[2] === "s" && l !== "a" && l !== "e") return null; }
+    return { L, acc, upper: m[1] !== l, rest: m[3] };
   }
+  // Moves a chord name by trans semitones, spelled in the target key; back = from that key to A-flat major.
+  function transName(name, trans, back = false) {
+    const c = parseChordName(name); if (!c) return name;
+    const dL = letterShift(trans) * (back ? -1 : 1), dP = trans * (back ? -1 : 1);
+    const L = mod(c.L + dL, 7), acc = mod(NAT[c.L] + c.acc + dP - NAT[L] + 6, 12) - 6;
+    const root = spellName(L, acc);
+    return (c.upper ? cap(root) : root) + c.rest;
+  }
+  // Chord degree from a name written in A-flat major: Roman numeral, upper case for major, lower case for minor,
+  // 7 or 9 kept (Es7 -> V7, f-mol -> vi, F7 -> VI7); a root outside the scale gets ♭ or ♯ (Ges-dur -> ♭VII).
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"], AS_SCALE = [8, 10, 0, 1, 3, 5, 7];
+  function romanOf(name) {
+    const c = parseChordName(name); if (!c) return "";
+    const deg = mod(c.L - 5, 7), alt = mod(NAT[c.L] + c.acc - AS_SCALE[deg] + 6, 12) - 6;
+    const minor = /^-mol/.test(c.rest) || (!/^-dur/.test(c.rest) && !c.upper);
+    return (alt < 0 ? "♭" : "♯").repeat(Math.abs(alt)) + (minor ? ROMAN[deg].toLowerCase() : ROMAN[deg]) + c.rest.replace(/^-(dur|mol)/, "");
+  }
+  // What a chord button or the play-mode status shows: letter name in the current key, or its degree.
+  const chordLabel = name => (state.names === "deg" && romanOf(name)) || transName(name, state.trans);
   function markPresets() {
     const cur = notes.join(","), tooHigh = state.trans > 0, key = keyName(state.trans);
     $("presetsKey").textContent = `${key}-duru`;
@@ -794,13 +843,14 @@ details.more > .field + .field { margin-top: 14px; }
     }
     for (const { b, ns, name, nameEl, notesEl, deg } of padButtons) {
       const shown = ns.map(n => noteName(n + state.trans)).join(" ");
-      const nm = name ? transName(name, state.trans) : shown;
+      const nm = name ? chordLabel(name) : shown;
       nameEl.textContent = nm;
       notesEl.textContent = name ? shown : "";
-      b.setAttribute("aria-label", `${deg ? deg + ". stupanj, " : ""}${nm}: ${shown}`);
+      b.setAttribute("aria-label", `${deg ? deg + ". stupanj melodije, " : ""}${nm}: ${shown}`);
       b.setAttribute("aria-pressed", String(b.dataset.notes === cur));
     }
     $("puKey").textContent = `${key}-dur`;
+    setPressed("names", state.names); setPressed("puNames", state.names);
   }
 
   // bank tools: song picker, adding the current chord, edit mode
@@ -839,7 +889,7 @@ details.more > .field + .field { margin-top: 14px; }
       const nm = el("input", { type: "text", id: "chordName", placeholder: "Ime akorda (nije obavezno)", "aria-label": "Ime akorda" });
       const add = el("button", { class: "mini", text: state.bank === "songs" ? "Dodaj trenutni akord" : "Dodaj u knjižnicu" });
       add.addEventListener("click", () => {
-        const voicing = voicingOf(notes), name = nm.value.trim() || knownName(notes);
+        const typed = nm.value.trim(), voicing = voicingOf(notes), name = typed ? transName(typed, state.trans, true) : knownName(notes);
         if (state.bank === "songs") { const sg = currentSong(); sg.chords.push({ name, voicing }); sg.trans = state.trans; }
         else { const k = notes.join(","); if (!(state.lib || []).some(c => parseChord(c.voicing).notes.join(",") === k) && !knownName(notes)) state.lib = [...(state.lib || []), { name, voicing }]; }
         nm.value = ""; refreshBank();
@@ -876,6 +926,7 @@ details.more > .field + .field { margin-top: 14px; }
   }
 
   $("bank").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.bank = b.dataset.v; editMode = false; refreshBank(); }));
+  for (const id of ["names", "puNames"]) $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.names = b.dataset.v; markPresets(); renderPlayStatus(lastShown); save(); }));
   renderBankTools();
   buildPresets();
   // vowel buttons
@@ -1058,14 +1109,14 @@ details.more > .field + .field { margin-top: 14px; }
     const t = $("heat"); t.innerHTML = "";
     const offs = []; for (let o = -6; o <= 6; o++) offs.push(o);
     const head = el("tr", {}, [el("th", { text: "" })]);
-    for (const o of offs) head.appendChild(el("th", { class: "mono", text: noteName(notes[0] + o) }));
+    for (const o of offs) head.appendChild(el("th", { class: "mono", text: noteName(notes[0] + o, o) }));
     const thead = el("thead", {}, [head]);
     const cap = el("tr", {}, [el("th", { text: "" })]);
     for (const o of offs) cap.appendChild(el("th", { class: "mono", style: "font-weight:400;font-size:0.7rem", text: o === 0 ? "0" : (o > 0 ? `+${o}` : `−${-o}`) }));
     thead.appendChild(cap);
     t.appendChild(thead);
     const tb = el("tbody");
-    for (const v of VOWELS) {
+    for (const v of [...VOWELS].reverse()) {   // i on top, u at the bottom, as in play mode
       const tr = el("tr", {}, [el("th", { class: "v", scope: "row", text: v })]);
       const Fs = formants(state.set, v, state.shift);
       for (const o of offs) {
@@ -1079,11 +1130,11 @@ details.more > .field + .field { margin-top: 14px; }
         if (s > 0.62) td.style.color = "var(--bg)";
         if (r && db > -24) {
           const nn = nearest(r.f, state.a4);
-          td.append(document.createTextNode(noteName(nn.midi)), el("small", { text: fmtRel(db, 0), style: s > 0.62 ? "color:var(--bg)" : "" }));
-          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o)}: zvon ${noteName(nn.midi)} ${fmtRel(db, 1)} dB`);
+          td.append(document.createTextNode(noteName(nn.midi, o)), el("small", { text: fmtRel(db, 0), style: s > 0.62 ? "color:var(--bg)" : "" }));
+          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o, o)}: zvon ${noteName(nn.midi, o)} ${fmtRel(db, 1)} dB`);
         } else {
           td.append(document.createTextNode("·"));
-          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o)}: bez zvona`);
+          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o, o)}: bez zvona`);
         }
         const go = () => { state.vowel = v; if (o >= -7 && o <= 7) { state.trans = o; $("trans").value = o; } update(); };
         td.addEventListener("click", go);
@@ -1099,7 +1150,7 @@ details.more > .field + .field { margin-top: 14px; }
     const t = $("fm"); t.innerHTML = "";
     t.appendChild(el("thead", {}, [el("tr", {}, [el("th", { text: "" }), el("th", { text: "F1 Hz" }), el("th", { text: "F2 Hz" }), el("th", { text: "F3 Hz" }), el("th", { text: "izvor" })])]));
     const tb = el("tbody");
-    for (const v of VOWELS) {
+    for (const v of [...VOWELS].reverse()) {
       const d = DATA[state.set][v], c = state.custom[state.set][v];
       const vals = c || d.F;
       const tr = el("tr", {}, [el("td", { class: "v", text: v })]);
@@ -1120,10 +1171,9 @@ details.more > .field + .field { margin-top: 14px; }
   }
 
   // ---------- score (abcjs) ----------
-  const ABC_PC = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "_A", "A", "_B", "B"];
-  function abcNote(midi) {
-    const pc = ((midi % 12) + 12) % 12, oct = Math.floor(midi / 12) - 1, s = ABC_PC[pc];
-    const acc = s.length > 1 ? s[0] : "", L = s.slice(-1);
+  function abcNote(midi) {           // spelled in the current key, like the note names (eis, ces, fisis...)
+    const sp = spell(midi, state.trans), oct = sp.oct;
+    const acc = sp.acc > 0 ? "^".repeat(sp.acc) : sp.acc < 0 ? "_".repeat(-sp.acc) : "", L = "CDEFGAB"[sp.L];
     if (oct >= 5) return acc + L.toLowerCase() + "'".repeat(oct - 5);
     return acc + L + ",".repeat(4 - oct);
   }
@@ -1269,11 +1319,10 @@ details.more > .field + .field { margin-top: 14px; }
 
   function setPressed(id, val) { $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
 
-  let last = null;
+  let last = null, lastShown = [];
   // soft: called while a level slider is dragged; keeps the voice list, the taps and the running sound
   function update(opts = {}) {
     const soft = !!opts.soft;
-    PC = ["G", "D", "A", "E", "H", "Fis"].includes(keyName(state.trans)) ? PC_SHARP : PC_FLAT;
     setPressed("vowels", state.vowel); setPressed("tuning", state.tuning); setPressed("fset", state.set); setPressed("tapMode", state.tapMode);
     // a new chord, vowel or tuning gives a different set of overtones, so earlier taps no longer apply
     if (!soft && !opts.keepBoosts) {
@@ -1291,6 +1340,7 @@ details.more > .field + .field { margin-top: 14px; }
     const an = analyze(f0s, Fs, active);
     if (!soft) { renderVoices(f0s); markPresets(); }
     const shown = an.rings.filter(c => c.rel > state.thr).slice(0, RING_COLORS);
+    lastShown = shown;
     renderHeadline(an, nV);
     drawChart(an, Fs, f0s, shown);
     renderScore(shown);
@@ -1373,7 +1423,7 @@ details.more > .field + .field { margin-top: 14px; }
   function renderPlayStatus(shown) {
     const box = $("puStatus"); box.innerHTML = "";
     const nm = knownName(notes);
-    box.appendChild(el("span", { class: "chord", text: nm ? transName(nm, state.trans) : "akord" }));
+    box.appendChild(el("span", { class: "chord", text: nm ? chordLabel(nm) : "akord" }));
     box.appendChild(el("span", { class: "notes-now", text: $("transChord").textContent + ` · /${state.vowel}/` }));
     shown.slice(0, 3).forEach((c, k) => {
       const nn = nearest(c.f, state.a4);
