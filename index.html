@@ -1,0 +1,1445 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Klapski zvon: vježbanje zvona akorda i samoglasnika za klapu.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#EAEFEE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D161B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klapski zvon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Klapski zvon</title>
+<style>
+/* Layout: a control column beside a wide spectrum chart; ring list, key-by-vowel map and formant table below. */
+:root {
+  --bg: #EAEFEE;
+  --surface: #F7FAF9;
+  --ink: #13222A;
+  --muted: #56676E;
+  --line: #C6D1D1;
+  --accent: #1D5F7A;
+  --accent-ink: #FFFFFF;
+  --bronze: #9A6414;
+  --bronze-soft: rgba(154, 100, 20, 0.14);
+  --band: rgba(29, 95, 122, 0.08);
+  --v0: #2F6FA3;
+  --v1: #3F8A4E;
+  --v2: #8B57A8;
+  --v3: #C0473C;
+  --v4: #6E6E6E;
+  --v5: #A07A00;
+  --r0: #A8650F;
+  --r1: #C0256A;
+  --r2: #0B8577;
+  --r3: #5B3DB0;
+  --r4: #B03A2E;
+  --r5: #2F6CB5;
+  --r6: #4E7D1F;
+  --r7: #5A6472;
+  --v6: #7A5C3A;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D161B; --surface: #142128; --ink: #E2EBED; --muted: #8DA1A8; --line: #2A3C44;
+    --accent: #6DB5D2; --accent-ink: #0D161B; --bronze: #E3A94E; --bronze-soft: rgba(227, 169, 78, 0.16);
+    --band: rgba(109, 181, 210, 0.10);
+    --v0: #6FA8DA; --v1: #74C083; --v2: #C193DB; --v3: #F08176; --v4: #A9A9A9; --v5: #E0C04A;
+    --r0: #E8A94A; --r1: #F2729F; --r2: #4CC7B6; --r3: #A893F0; --r4: #F08A73; --r5: #7FB0F0; --r6: #8CCB6A; --r7: #A8B3C2; --v6: #C9A27A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D161B; --surface: #142128; --ink: #E2EBED; --muted: #8DA1A8; --line: #2A3C44;
+  --accent: #6DB5D2; --accent-ink: #0D161B; --bronze: #E3A94E; --bronze-soft: rgba(227, 169, 78, 0.16);
+  --band: rgba(109, 181, 210, 0.10);
+  --v0: #6FA8DA; --v1: #74C083; --v2: #C193DB; --v3: #F08176; --v4: #A9A9A9; --v5: #E0C04A;
+  --r0: #E8A94A; --r1: #F2729F; --r2: #4CC7B6; --r3: #A893F0; --r4: #F08A73; --r5: #7FB0F0; --r6: #8CCB6A; --r7: #A8B3C2; --v6: #C9A27A;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+header h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: 0; letter-spacing: -0.01em; }
+header p { margin: 8px 0 0; color: var(--muted); max-width: 62ch; text-wrap: pretty; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; margin: 0; text-wrap: balance; }
+.label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.num, .mono { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+.top { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 18px; }
+.field { display: grid; gap: 6px; }
+input[type="text"], input[type="number"] {
+  font: inherit; font-family: var(--font-data); font-size: 0.95rem; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; box-sizing: border-box;
+}
+input:focus-visible, button:focus-visible, td.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.err { color: var(--v3); font-size: 0.85rem; min-height: 1.2em; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+button { font: inherit; cursor: pointer; }
+.chip {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px;
+  padding: 4px 10px; font-size: 0.85rem;
+}
+.chip:hover { border-color: var(--accent); }
+.presets { display: grid; gap: 6px; }
+.prow { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 8px; align-items: start; }
+.prow .deg { font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1.1; padding-top: 4px; }
+.prow .deg small { display: block; font-family: var(--font-data); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.prow .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pchip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 3px 8px; text-align: left; line-height: 1.2; }
+.pchip:hover { border-color: var(--accent); }
+.pchip b { display: block; font-family: var(--font-display); font-size: 0.9rem; }
+.pchip span { font-family: var(--font-data); font-size: 0.7rem; color: var(--muted); }
+.pchip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pchip[aria-pressed="true"] span { color: var(--accent-ink); }
+.plow { font-size: 0.72rem; color: var(--muted); align-self: center; }
+.prow.high .pchip, .prow.high .deg { opacity: 0.45; }
+.thr { display: grid; grid-template-columns: auto minmax(0, 1fr) 4.5rem; gap: 10px; align-items: center; font-size: 0.88rem; }
+.thr .num { text-align: right; }
+.seg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.seg.two { grid-template-columns: repeat(2, 1fr); }
+.seg button {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 6px 4px;
+}
+.seg.vowels button { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; padding: 4px 0 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.play {
+  display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 8px;
+  background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 12px; font-size: 1rem;
+}
+.play[aria-pressed="true"] { background: var(--bronze); }
+.hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.trans-out { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+
+.voices { display: grid; gap: 4px; }
+.voice {
+  display: grid; grid-template-columns: 12px 1fr auto auto; gap: 10px; align-items: center;
+  padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink); text-align: left;
+}
+.voice:hover { border-color: var(--line); }
+.voice .dot { width: 12px; height: 12px; border-radius: 50%; }
+.voice[aria-pressed="false"] { opacity: 0.4; }
+.voice .note { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+.voice .hz { font-size: 0.8rem; color: var(--muted); }
+.voice-row { display: grid; gap: 0; }
+.lvl { display: grid; grid-template-columns: minmax(0, 1fr) 4rem; gap: 8px; align-items: center; padding: 0 8px 6px 30px; }
+.lvl .num { font-size: 0.8rem; color: var(--muted); text-align: right; }
+.voice-row.off .lvl { opacity: 0.4; }
+
+.main { display: grid; gap: 14px; min-width: 0; }
+.headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.headline .big { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; color: var(--bronze); line-height: 1; }
+.headline .what { color: var(--muted); }
+.chart-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 6px 4px; overflow-x: auto; }
+.chart-box svg { display: block; width: 100%; min-width: 560px; height: auto; }
+svg text { font-family: var(--font-data); font-size: 14px; fill: var(--muted); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .env { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg .env-fill { fill: var(--band); }
+svg .sd { fill: var(--band); }
+svg .ringlab { fill: var(--bronze); font-weight: 600; font-size: 18px; }
+svg .flab { fill: var(--accent); font-weight: 600; }
+svg .hit { fill: transparent; cursor: pointer; }
+.info { font-size: 0.9rem; min-height: 1.5em; color: var(--muted); padding: 0 4px; }
+.info b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); padding: 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+
+.score-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 8px; }
+#score { color: var(--ink); min-height: 120px; overflow-x: auto; display: flex; justify-content: safe center; }
+#score svg { max-width: none; flex: none; }
+.score-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.score-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.score-legend b { font-family: var(--font-display); font-size: 1rem; }
+.rdot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.rings { display: grid; gap: 6px; }
+.ring[data-key] { cursor: pointer; }
+.ring[data-key]:hover { box-shadow: inset 0 0 0 1px var(--line); }
+.ring.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.score-hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.ring {
+  display: grid; grid-template-columns: 4.5rem 5.5rem 5.5rem minmax(0, 1fr); gap: 12px; align-items: baseline;
+  padding: 8px 10px; border-radius: 6px; border-left: 3px solid var(--line); background: var(--surface);
+}
+.ring.shared { border-left-color: var(--bronze); background: var(--bronze-soft); }
+.ring .n { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; }
+.ring .who { font-size: 0.88rem; color: var(--muted); min-width: 0; }
+@media (max-width: 520px) { .ring { grid-template-columns: 4rem 1fr; } .ring .who { grid-column: 1 / -1; } }
+
+section { display: grid; gap: 12px; min-width: 0; }
+section > p { margin: 0; color: var(--muted); max-width: 70ch; }
+.scroll { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 3px; }
+table.heat th { font-weight: 600; font-size: 0.82rem; color: var(--muted); padding: 2px 4px; white-space: nowrap; }
+table.heat th.v { font-family: var(--font-display); font-size: 1.3rem; color: var(--ink); padding-right: 8px; }
+td.cell {
+  width: 3.4rem; height: 2.6rem; text-align: center; border-radius: 5px; cursor: pointer;
+  font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--ink); position: relative;
+}
+td.cell small { display: block; font-family: var(--font-data); font-weight: 400; font-size: 0.65rem; color: var(--muted); }
+td.cell.cur { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+table.fm { border-collapse: collapse; }
+table.fm th, table.fm td { padding: 4px 8px; text-align: left; }
+table.fm th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+table.fm td.v { font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; }
+table.fm input { width: 5.5rem; }
+table.fm td.sd { font-size: 0.78rem; color: var(--muted); }
+.linkbtn { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 6px 12px; }
+.linkbtn:hover { border-color: var(--accent); }
+
+.notes { display: grid; gap: 8px; max-width: 75ch; color: var(--muted); font-size: 0.92rem; }
+.notes ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.notes a { color: var(--accent); }
+/* tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.tablist { display: flex; gap: 4px; flex-wrap: wrap; }
+.tablist button { border: 1px solid transparent; background: none; color: var(--muted); border-radius: 6px; padding: 6px 12px; font-weight: 600; }
+.tablist button:hover { color: var(--ink); }
+.tablist button[aria-selected="true"] { color: var(--ink); background: var(--surface); border-color: var(--line); }
+.open-play { border: 0; border-radius: 8px; background: var(--bronze); color: var(--bg); font-weight: 600; padding: 8px 14px; }
+.tabwrap { display: grid; gap: 28px; }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+details.more { border-top: 1px solid var(--line); padding-top: 10px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--muted); font-size: 0.9rem; }
+details.more[open] summary { margin-bottom: 12px; }
+details.more > .field + .field { margin-top: 14px; }
+/* banks */
+.bank-tools { display: grid; gap: 6px; }
+.bank-tools .line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bank-tools select, .bank-tools input[type="text"] { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; flex: 1 1 8rem; }
+.mini { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 4px 9px; font-size: 0.82rem; }
+.mini:hover { border-color: var(--accent); }
+.mini.warn { border-color: var(--v3); color: var(--v3); }
+.mini[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pwrap { display: inline-flex; align-items: stretch; gap: 2px; }
+.pedit { display: inline-flex; flex-direction: column; gap: 2px; }
+.pedit button { border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 4px; font-size: 0.7rem; line-height: 1; padding: 2px 5px; }
+.empty-hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+/* play mode */
+.play-ui {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg); color: var(--ink);
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 8px) max(10px, env(safe-area-inset-left, 0px));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pu-head { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.pu-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; min-width: 40px; height: 40px; font-size: 1.1rem; }
+.pu-key { display: flex; align-items: center; gap: 6px; }
+.pu-key span { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 4.5rem; text-align: center; }
+.pu-play { border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); width: 52px; height: 40px; font-size: 1.1rem; }
+.pu-play[aria-pressed="true"] { background: var(--bronze); }
+.pu-seg { flex: 1 1 9rem; max-width: 14rem; }
+.pu-seg button { padding: 8px 4px; font-size: 0.85rem; }
+.pu-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; min-height: 2.6rem; padding: 4px 2px; }
+.pu-status .chord { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; }
+.pu-status .notes-now { font-family: var(--font-data); font-size: 0.85rem; color: var(--muted); }
+.pu-status .rg { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
+.pu-status .rg small { font-family: var(--font-data); font-weight: 400; font-size: 0.7rem; color: var(--muted); margin-left: 2px; }
+.pu-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(64px, 20vw, 110px); gap: 8px; min-height: 0; }
+.pu-pads { overflow-y: auto; display: grid; gap: 6px; align-content: start; overscroll-behavior: contain; }
+.pu-row { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.pu-row .deg { font-family: var(--font-display); font-weight: 700; display: flex; flex-direction: column; justify-content: center; line-height: 1.05; touch-action: pan-y; }
+.pu-row .deg small { font-family: var(--font-data); font-weight: 400; font-size: 0.68rem; color: var(--muted); }
+.pu-row .chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+.pad {
+  flex: 1 1 0; min-width: 0; min-height: 46px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 10px; padding: 6px 8px; text-align: left; touch-action: none;
+}
+.pad b { display: block; font-family: var(--font-display); font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pad span { display: block; font-family: var(--font-data); font-size: 0.64rem; color: var(--muted); line-height: 1.25; }
+.pad[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pad[aria-pressed="true"] span { color: var(--accent-ink); }
+.pad.down { outline: 3px solid var(--bronze); outline-offset: -3px; }
+.pu-row.high .pad { opacity: 0.45; }
+.pu-vowels { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.pu-vowels button {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px;
+  font-family: var(--font-display); font-weight: 700; font-size: 2rem; touch-action: none;
+}
+.pu-vowels button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pu-vowels button.down { outline: 3px solid var(--bronze); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Klapski zvon</h1>
+    <p>Koji alikvoti akorda padaju u formante samoglasnika i zato zazvone kao dodatni glas iznad akorda. Upišite akord, odaberite samoglasnik i slušajte.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Dijelovi stranice">
+    <div class="tablist" role="tablist">
+      <button role="tab" id="tabbtn-analiza" data-tab="analiza" aria-selected="true">Analiza</button>
+      <button role="tab" id="tabbtn-tonaliteti" data-tab="tonaliteti" aria-selected="false">Tonaliteti</button>
+      <button role="tab" id="tabbtn-formanti" data-tab="formanti" aria-selected="false">Formanti</button>
+    </div>
+    <button class="open-play" id="openPlay">▶ Svirački način</button>
+  </nav>
+
+  <div class="top" id="tab-analiza" role="tabpanel" aria-labelledby="tabbtn-analiza">
+    <aside class="panel" aria-label="Postavke">
+      <div class="field">
+        <label class="label" for="chord">Akord, od basa prema gore</label>
+        <input id="chord" type="text" value="As es as c1" autocomplete="off" spellcheck="false">
+        <div class="err" id="chordErr" role="status"></div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="bankLab">Banka akorda</span>
+        <div class="seg three" role="group" aria-labelledby="bankLab" id="bank">
+          <button data-v="common" aria-pressed="true">Najčešće</button>
+          <button data-v="all" aria-pressed="false">Svi akordi</button>
+          <button data-v="songs" aria-pressed="false">Pjesme</button>
+        </div>
+        <div class="bank-tools" id="bankTools"></div>
+        <span class="label" id="presetsTitle">Harmonizacije tona 1. tenora u <span id="presetsKey">As-duru</span></span>
+        <div class="presets" id="presets"></div>
+        <p class="hint">Transpozicija ostaje kakva jest, pa se stupnjevi mogu prolaziti i u drugom tonalitetu.</p>
+      </div>
+
+      <div class="field">
+        <label class="label" for="trans">Transpozicija</label>
+        <input id="trans" type="range" min="-7" max="7" step="1" value="0">
+        <div class="trans-out"><span id="transTxt" class="mono">0</span><span id="transChord" class="mono"></span></div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="vowelLab">Samoglasnik</span>
+        <div class="seg vowels" role="group" aria-labelledby="vowelLab" id="vowels"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Glasovi: dodir uključi ili isključi glas, klizač mijenja glasnoću</span>
+        <div class="voices" id="voices"></div>
+      </div>
+
+      <button class="play" id="play" aria-pressed="false"><span id="playIcon">▶</span><span id="playTxt">Sviraj akord</span></button>
+
+      <div class="field">
+        <span class="label" id="tunLab">Ugađanje</span>
+        <div class="seg two" role="group" aria-labelledby="tunLab" id="tuning">
+          <button data-v="just" aria-pressed="true">Čisto</button>
+          <button data-v="et" aria-pressed="false">Temperirano</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="shift">Pomak svih formanata</label>
+        <input id="shift" type="range" min="-20" max="20" step="1" value="0">
+        <div class="trans-out"><span id="shiftTxt" class="mono">0 %</span><span class="hint">minus = tamnije, duži trakt</span></div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="a4">Ugodba a1 (Hz)</label>
+        <input id="a4" type="number" min="400" max="480" step="1" value="440">
+      </div>
+
+      <details class="more">
+        <summary>Više postavki</summary>
+        <div class="field">
+          <span class="label" id="tapLab">Dodir na notu pojača taj ton</span>
+          <div class="seg two" role="group" aria-labelledby="tapLab" id="tapMode">
+            <button data-v="hold" aria-pressed="true">Dok je označen</button>
+            <button data-v="pulse" aria-pressed="false">Na 2 sekunde</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="setLab">Formanti</span>
+          <div class="seg two" role="group" aria-labelledby="setLab" id="fset">
+            <button data-v="m" aria-pressed="true">Muški</button>
+            <button data-v="f" aria-pressed="false">Ženski</button>
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <div class="main">
+      <div class="headline" id="headline"></div>
+      <div class="chart-box"><svg id="chart" viewBox="0 0 1000 380" role="img" aria-label="Spektar akorda s formantnom krivuljom"></svg></div>
+      <div class="info" id="info">Dodirnite ili prijeđite mišem preko crte za detalje alikvota.</div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--accent)"></i>formantni filtar samoglasnika</span>
+        <span><i class="sw" style="background:var(--bronze);height:5px"></i>zajednički alikvot više glasova</span>
+        <span><i class="sw" style="background:var(--muted)"></i>alikvot jednog glasa</span>
+        <span><i class="sw" style="background:var(--band);height:10px"></i>F1 i F2 ± 1 SD među govornicima</span>
+      </div>
+      <section aria-labelledby="scoreH">
+        <h2 id="scoreH">Notni zapis</h2>
+        <div class="score-box">
+          <div class="thr">
+            <label for="thr" class="label">Prag za note</label>
+            <input id="thr" type="range" min="-40" max="0" step="1" value="-24">
+            <span class="num" id="thrTxt">−24 dB</span>
+          </div>
+          <p class="score-hint">Spuštajte prag i alikvoti ulaze u zapis redom, od najjačeg prema slabijem. Dok akord svira, svaki novi alikvot zazvoni na 1,5 sekundu.</p>
+          <div id="score" aria-label="Notni zapis akorda i zvonkih alikvota"></div>
+          <div class="score-legend" id="scoreLegend"></div>
+          <p class="score-hint">Dodirnite notu ili redak u popisu ispod da taj ton čujete glasnije. Ako akord ne svira, dodir ga pokrene.</p>
+        </div>
+      </section>
+      <section aria-labelledby="ringsH">
+        <h2 id="ringsH">Zvonki tonovi iznad akorda</h2>
+        <div class="rings" id="rings"></div>
+      </section>
+    </div>
+  </div>
+
+  <section aria-labelledby="heatH" id="tab-tonaliteti" role="tabpanel" hidden>
+    <h2 id="heatH">Koji tonalitet zvoni na kojem samoglasniku</h2>
+    <p>Isti raspored akorda pomaknut za −6 do +6 polutona, a iznad stupca je ton basa. U svakom polju je najjači zvonki ton i njegova jačina u dB prema najglasnijem pjevanom tonu. Što je polje tamnije, to zvon jače strši. Dodirnite polje da ga otvorite gore.</p>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+  </section>
+
+  <div class="tabwrap" id="tab-formanti" role="tabpanel" hidden>
+  <section aria-labelledby="fmH">
+    <h2 id="fmH">Formanti</h2>
+    <p id="fmNote">Prosjek hrvatskog standardnog govora. Upišite vlastite izmjerene vrijednosti i one se odmah koriste. Spremaju se samo u ovom pregledniku.</p>
+    <div class="scroll"><table class="fm" id="fm"></table></div>
+    <div><button class="linkbtn" id="reset">Vrati izvorne vrijednosti</button></div>
+  </section>
+
+  <section class="notes" aria-labelledby="howH">
+    <h2 id="howH">Kako je izračunato</h2>
+    <ul>
+      <li>Svaki glas daje alikvote f, 2f, 3f… Jačina im pada 6 dB po oktavi, što je uobičajeni model glotisnog izvora zajedno sa zračenjem usana.</li>
+      <li>Formanti su rezonancije vokalnog trakta, ovdje pet rezonatora u nizu. Pojačavaju alikvote koji padnu blizu njih, bez obzira koji se ton pjeva.</li>
+      <li>Alikvoti različitih glasova koji padnu unutar 6 centi jedan od drugog zbrajaju se u jedan ton. Kod temperiranog ugađanja terce i septime promaše za 14 do 31 cent pa se ne spoje.</li>
+      <li>Zvonki ton je alikvot iznad najvišeg pjevanog tona koji nitko ne pjeva. Zato se čuje kao glas viška.</li>
+      <li>Čisto ugađanje računa intervale prema basu: 3:2, 5:4, 6:5, 4:3, 5:3, 8:5, a malu septimu kao prirodnu 7:4.</li>
+      <li>Model je pojednostavljen. Ne uključuje vibrato ni maskiranje. Pokazuje gdje zvon nastaje, ali ne i koliko će ga uho izdvojiti.</li>
+    </ul>
+    <p>F1, F2, F3 i SD: Varošanec-Škarić i Bašić (2015), <a href="https://darhiv.ffzg.unizg.hr/id/eprint/8779/" target="_blank" rel="noopener">Acoustic characteristics of Croatian cardinal vowel formants</a>. Mjereno je na 14 muškaraca i 14 žena, na naglašenim samoglasnicima u govoru, ne u pjevanju. F4, F5 i širine formanata su opće vrijednosti iz literature.</p>
+  </section>
+  </div>
+</div>
+
+<div class="play-ui" id="playUi" hidden role="dialog" aria-modal="true" aria-label="Svirački način">
+  <div class="pu-head">
+    <button class="pu-btn" id="puClose" aria-label="Zatvori svirački način">✕</button>
+    <div class="pu-key">
+      <button class="pu-btn" id="puDown" aria-label="Poluton niže">−</button>
+      <span id="puKey">As-dur</span>
+      <button class="pu-btn" id="puUp" aria-label="Poluton više">+</button>
+    </div>
+    <button class="pu-play" id="puPlay" aria-pressed="false">▶</button>
+    <div class="seg two pu-seg" role="group" aria-label="Ugađanje" id="puTun">
+      <button data-v="just" aria-pressed="true">Čisto</button>
+      <button data-v="et" aria-pressed="false">Temp.</button>
+    </div>
+    <div class="seg two pu-seg" role="group" aria-label="Kako zvuk traje" id="puMode">
+      <button data-v="hold" aria-pressed="true">Dok držim</button>
+      <button data-v="latch" aria-pressed="false">Trajno</button>
+    </div>
+  </div>
+  <div class="pu-status" id="puStatus" aria-live="polite"></div>
+  <div class="pu-body">
+    <div class="pu-pads" id="puPads"></div>
+    <div class="pu-vowels" id="puVowels"></div>
+  </div>
+</div>
+
+<script src="abcjs-basic-6.4.4.min.js"></script>
+<script>
+(() => {
+  "use strict";
+  // ---------- data ----------
+  const DATA = {
+    m: { u: { F: [344, 799, 2410], sd: [59, 103] }, o: { F: [511, 1069, 2405], sd: [63, 135] },
+         a: { F: [707, 1221, 2417], sd: [54, 105] }, e: { F: [494, 1811, 2427], sd: [64, 115] },
+         i: { F: [295, 2177, 2725], sd: [30, 131] } },
+    f: { u: { F: [403, 907, 2567], sd: [54, 139] }, o: { F: [580, 1151, 2499], sd: [55, 134] },
+         a: { F: [835, 1395, 2449], sd: [63, 100] }, e: { F: [577, 2112, 2704], sd: [65, 118] },
+         i: { F: [370, 2375, 2832], sd: [36, 126] } }
+  };
+  const HIGH = { m: [3300, 3850], f: [3900, 4500] };
+  const BW = [80, 100, 140, 200, 250];
+  const VOWELS = ["u", "o", "a", "e", "i"];
+  const FMAX = 5000, FMIN_PLOT = 60, TOL = 6, DBR = 48, RING_COLORS = 8, SCORE_ZOOM = 2.2;
+  const JUST = [1, 16/15, 9/8, 6/5, 5/4, 4/3, 45/32, 3/2, 8/5, 5/3, 7/4, 15/8];
+  // Spelling follows the key: flats in flat keys (klapa's usual As-dur, Es-dur, B-dur...), sharps in sharp keys.
+  const PC_FLAT = ["c", "des", "d", "es", "e", "f", "ges", "g", "as", "a", "b", "h"];
+  const PC_SHARP = ["c", "cis", "d", "dis", "e", "f", "fis", "g", "gis", "a", "ais", "h"];
+  let PC = PC_FLAT;
+  const NAMES = {
+    m: { 1: ["glas"], 2: ["bas", "tenor"], 3: ["bas", "bariton", "tenor"], 4: ["bas", "bariton", "2. tenor", "1. tenor"],
+         5: ["bas", "bariton", "2. tenor", "1. tenor", "5. glas"], 6: ["2. bas", "1. bas", "bariton", "2. tenor", "1. tenor", "6. glas"] },
+    f: { 1: ["glas"], 2: ["alt", "sopran"], 3: ["alt", "mezzosopran", "sopran"], 4: ["alt", "mezzosopran", "2. sopran", "1. sopran"],
+         5: ["2. alt", "1. alt", "mezzosopran", "2. sopran", "1. sopran"], 6: ["2. alt", "1. alt", "mezzosopran", "2. sopran", "1. sopran", "6. glas"] }
+  };
+
+  // ---------- state ----------
+  const state = { chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, playMode: "hold", tab: "analiza", muted: [], custom: { m: {}, f: {} } };
+  const KEY = "klapski-zvon-v1";
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved === "object") Object.assign(state, saved, { muted: [] });
+    if (!state.custom || !state.custom.m) state.custom = { m: {}, f: {} };
+  } catch (e) { /* storage unavailable */ }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, playMode: state.playMode, tab: state.tab, custom: state.custom })); } catch (e) { /* ignore */ }
+  }
+
+  // ---------- music helpers ----------
+  function parseNote(tok) {
+    tok = tok.replace("₁", "1");
+    const m = tok.match(/^([A-Ha-h])(is|es|s)?([0-9])?$/);
+    if (!m) return null;
+    const L = m[1], low = L === L.toLowerCase(), l = L.toLowerCase();
+    const base = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 10 }[l];
+    if (l === "b" && m[2]) return null;
+    let acc = 0;
+    if (m[2] === "is") acc = 1;
+    else if (m[2] === "es") acc = -1;
+    else if (m[2] === "s") { if (l === "a" || l === "e") acc = -1; else return null; }
+    const d = m[3] ? +m[3] : 0;
+    const oct = low ? 3 + d : (m[3] ? 2 - d : 2);
+    return 12 * (oct + 1) + base + acc;
+  }
+  function parseChord(txt) {
+    const toks = txt.trim().split(/[\s,;–—\-]+/).filter(Boolean);
+    if (!toks.length) return { err: "Upišite barem jedan ton." };
+    const out = [];
+    for (const t of toks) {
+      const n = parseNote(t);
+      if (n === null) return { err: `Ne prepoznajem „${t}”. Primjeri: As, es, as, c1, fis1, B, H.` };
+      out.push(n);
+    }
+    if (out.length > 6) return { err: "Najviše šest glasova." };
+    out.sort((a, b) => a - b);
+    return { notes: out };
+  }
+  function noteName(midi) {
+    const pc = ((midi % 12) + 12) % 12, oct = Math.floor(midi / 12) - 1;
+    const n = PC[pc];
+    if (oct >= 3) return n + (oct > 3 ? String(oct - 3) : "");
+    const N = n[0].toUpperCase() + n.slice(1);
+    if (oct === 2) return N;
+    return N + (oct === 1 ? "₁" : "₂");
+  }
+  const etHz = (m, a4) => a4 * Math.pow(2, (m - 69) / 12);
+  function voiceFreqs(notes, trans, tuning, a4) {
+    const ms = notes.map(n => n + trans);
+    if (tuning === "et") return ms.map(m => etHz(m, a4));
+    const b = ms[0], fb = etHz(b, a4);
+    return ms.map(m => { const iv = m - b, o = Math.floor(iv / 12); return fb * Math.pow(2, o) * JUST[((iv % 12) + 12) % 12]; });
+  }
+  function nearest(f, a4) {
+    const x = 69 + 12 * Math.log2(f / a4), r = Math.round(x);
+    return { midi: r, cents: Math.round((x - r) * 100) };
+  }
+  const fmtNum = (x, d = 0) => { let s = x.toFixed(d); if (/^-0(\.0+)?$/.test(s)) s = s.slice(1); return s.replace(".", ",").replace("-", "−"); };
+  const fmtRel = (x, d = 1) => { const s = fmtNum(x, d); return x > 0 && s !== fmtNum(0, d) ? "+" + s : s; };
+  const fmtCents = c => c === 0 ? "" : (c > 0 ? ` +${c}c` : ` −${-c}c`);
+
+  // ---------- acoustics ----------
+  function formants(set, vowel, shift) {
+    const c = state.custom[set] && state.custom[set][vowel];
+    const F3 = (c || DATA[set][vowel].F);
+    const k = 1 + shift / 100;
+    return [...F3, ...HIGH[set]].map(f => f * k);
+  }
+  function H(f, Fs) {
+    let g = 1;
+    for (let k = 0; k < Fs.length; k++) {
+      const F = Fs[k], b = BW[k] / 2;
+      g *= (F * F + b * b) / Math.sqrt(((f - F) ** 2 + b * b) * ((f + F) ** 2 + b * b));
+    }
+    return g;
+  }
+  function analyze(f0s, Fs, active) {
+    const parts = [];
+    f0s.forEach((f0, v) => {
+      if (!active[v]) return;
+      const g = levelLin(v);
+      for (let n = 1; n * f0 <= FMAX; n++) parts.push({ f: n * f0, a: g * H(n * f0, Fs) / n, v, n });
+    });
+    parts.sort((x, y) => x.f - y.f);
+    const cl = [];
+    for (const p of parts) {
+      const last = cl[cl.length - 1];
+      if (last && 1200 * Math.log2(p.f / last.first) <= TOL) last.m.push(p);
+      else cl.push({ first: p.f, m: [p] });
+    }
+    let ref = 0;
+    for (const c of cl) {
+      let s = 0, fw = 0, aw = 0;
+      for (const p of c.m) { s += p.a * p.a; fw += p.f * p.a; aw += p.a; }
+      c.a = Math.sqrt(s); c.f = fw / aw;
+      c.sung = c.m.some(p => p.n === 1);
+      c.voices = new Set(c.m.map(p => p.v)).size;
+      if (c.a > ref) ref = c.a;
+    }
+    const sungMax = Math.max(1e-9, ...cl.filter(c => c.sung).map(c => Math.max(...c.m.filter(p => p.n === 1).map(p => p.a))));
+    for (const c of cl) { c.db = 20 * Math.log10(c.a / ref); c.rel = 20 * Math.log10(c.a / sungMax); }
+    const activeF = f0s.filter((_, i) => active[i]);
+    const top = activeF.length ? Math.max(...activeF) : 0;
+    const rings = cl.filter(c => !c.sung && c.f > top * 1.006).sort((x, y) => y.a - x.a);
+    return { cl, rings, top };
+  }
+
+  // ---------- DOM ----------
+  const $ = id => document.getElementById(id);
+  // Fires on finger lift, separately for every finger, so a chord and a vowel can be pressed at the
+  // same moment with two fingers (a plain "click" is dropped by phones when two fingers touch at once).
+  // A finger that slides more than 12 px is a scroll, not a press. Keyboard Enter/Space still works.
+  function onPress(target, fn) {
+    const downs = new Map();
+    target.style.touchAction = "manipulation";
+    target.addEventListener("pointerdown", e => { if (e.button === 0 || e.pointerType !== "mouse") downs.set(e.pointerId, [e.clientX, e.clientY]); });
+    target.addEventListener("pointerup", e => {
+      const d = downs.get(e.pointerId); downs.delete(e.pointerId);
+      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 12) fn();
+    });
+    target.addEventListener("pointercancel", e => downs.delete(e.pointerId));
+    target.addEventListener("click", e => { if (e.detail === 0) fn(); });
+  }
+  const el = (tag, attrs = {}, kids = []) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) { if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+    for (const k of kids) e.appendChild(k);
+    return e;
+  };
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const sv = (tag, attrs = {}, text) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const vcol = i => `var(--v${Math.min(i, 6)})`;
+
+  let notes = parseChord(state.chord).notes || parseChord("As es as c1").notes;
+
+  // The chord as typed, plus an optional bass an octave below the lowest note (index notes.length).
+  const voiceNotes = () => [...notes, notes[0] - 12];
+  const isOn = i => (i === notes.length ? !!state.lowBass : !state.muted[i]);
+  const activeList = () => voiceNotes().map((_, i) => isOn(i));
+  function voiceName(i) {
+    const n = notes.length, f = state.set === "f";
+    if (i === n) return f ? "2. alt" : "2. bas";
+    const name = NAMES[state.set][Math.min(n, 6)][i] || `${i + 1}. glas`;
+    if (i === 0 && state.lowBass && (name === "bas" || name === "alt")) return f ? "1. alt" : "1. bas";
+    return name;
+  }
+  const ringKey = c => `r${Math.round(c.f)}`;
+
+  // Harmonisations of each 1st-tenor degree in A-flat major, as sung spontaneously in klapa.
+  // A fourth field marks degrees that klapa reaches only in keys below A-flat major.
+  const HARM = [
+    ["I", "as", [["f-mol", "F c f as"]]],
+    ["II", "b", [["Es-dur", "Es es g b"]]],
+    ["III", "c1", [["As-dur", "As es as c1"], ["f-mol", "F f as c1"]]],
+    ["IV", "des1", [["b-mol", "B f b des1"], ["Es7", "es g b des1"]]],
+    ["V", "es1", [["As-dur", "As as c1 es1"], ["c-mol", "c g c1 es1"], ["F7", "f a c1 es1"]]],
+    ["VI", "f1", [["b-mol", "B b des1 f1"], ["Des-dur", "des as des1 f1"], ["Es9", "es g des1 f1"]]],
+    ["VII", "g1", [["c-mol", "c c1 es1 g1"], ["Es-dur", "es b es1 g1"]]],
+    ["VIII", "as1", [["Des-dur", "des des1 f1 as1"], ["f-mol", "f c1 f1 as1"]]],
+    ["IX", "b1", [["Es-dur", "es es1 g1 b1"]], "low"],
+    ["X", "c2", [["As-dur", "as es1 as1 c2"]], "low"]
+  ];
+  // ---------- chord banks ----------
+  // "common": the degree table above. "all": every chord in the table plus the viewer's own, grouped by top note.
+  // "songs": the viewer's song lists; inside a song only its chords, in the order entered.
+  // Voicings are stored as written in A-flat major; the transposition slider moves them all.
+  const voicingOf = ns => ns.map(noteName).join(" ");
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"];
+  function degreeOf(topMidi) {          // degree above small-octave as (I) in A-flat major, or "" when not in the scale
+    const d = topMidi - 56; if (d < 0) return "";
+    const k = SCALE.indexOf(d % 12); return k < 0 ? "" : (ROMAN[Math.floor(d / 12) * 7 + k] || "");
+  }
+  const knownName = ns => {
+    const key = ns.join(",");
+    for (const [, , chords] of HARM) for (const [n, v] of chords) if (parseChord(v).notes.join(",") === key) return n;
+    for (const c of state.lib || []) if (parseChord(c.voicing).notes.join(",") === key) return c.name;
+    return "";
+  };
+  const currentSong = () => (state.songs || []).find(x => x.id === state.song) || null;
+  function bankRows() {
+    if (state.bank === "songs") {
+      const song = currentSong();
+      if (!song) return [];
+      return [{ deg: "", top: null, chords: song.chords.map((c, i) => ({ name: c.name, voicing: c.voicing, songIndex: i })) }];
+    }
+    if (state.bank === "all") {
+      const seen = new Set(), groups = new Map();
+      const add = (name, voicing, custom) => {
+        const ns = parseChord(voicing).notes; if (!ns) return;
+        const k = ns.join(","); if (seen.has(k)) return; seen.add(k);
+        const top = ns[ns.length - 1];
+        if (!groups.has(top)) groups.set(top, []);
+        groups.get(top).push({ name, voicing, custom });
+      };
+      for (const [, , chords] of HARM) for (const [n, v] of chords) add(n, v, false);
+      (state.lib || []).forEach((c, i) => add(c.name, c.voicing, i));
+      return [...groups.keys()].sort((a, b) => b - a).map(top => ({ deg: degreeOf(top), top, chords: groups.get(top) }));
+    }
+    return HARM.slice().reverse().map(([deg, top, chords, onlyLow]) => ({ deg, top: parseNote(top), chords: chords.map(([n, v]) => ({ name: n, voicing: v })), onlyLow }));
+  }
+
+  // Every chord button on the page (panel chips and play-mode pads) is registered here; markPresets()
+  // only rewrites their text and state, so a button a finger is still holding is never replaced.
+  let padButtons = [], padRows = [], editMode = false;
+  function chooseChord(voicing) { $("chord").value = voicing; $("chord").dispatchEvent(new Event("input")); }
+  function buildPresets() {
+    padButtons = []; padRows = [];
+    const rows = bankRows();
+    const panel = $("presets"), pads = $("puPads");
+    panel.innerHTML = ""; pads.innerHTML = "";
+    if (!rows.length || !rows.some(r => r.chords.length)) {
+      const msg = state.bank === "songs" ? (currentSong() ? "Pjesma još nema akorda. Postavite akord i dodirnite „Dodaj trenutni akord”." : "Napravite pjesmu ili je odaberite gore.") : "Nema akorda.";
+      panel.appendChild(el("p", { class: "empty-hint", text: msg }));
+      pads.appendChild(el("p", { class: "empty-hint", text: msg }));
+      return;
+    }
+    for (const r of rows) {
+      for (const [box, mode] of [[panel, "panel"], [pads, "pad"]]) {
+        const chips = el("div", { class: "chips" });
+        for (const c of r.chords) {
+          const ns = parseChord(c.voicing).notes;
+          const nameEl = el("b"), notesEl = el("span");
+          const b = el("button", { class: mode === "pad" ? "pad" : "pchip", "aria-pressed": "false" }, [nameEl, notesEl]);
+          b.dataset.notes = ns.join(",");
+          if (mode === "pad") padPress(b, () => chooseChord(c.voicing));
+          else onPress(b, () => chooseChord(c.voicing));
+          padButtons.push({ b, ns, name: c.name || "", nameEl, notesEl, deg: r.deg });
+          if (mode === "panel" && editMode && (c.songIndex !== undefined || typeof c.custom === "number")) {
+            const ed = el("span", { class: "pedit" });
+            if (c.songIndex !== undefined) {
+              const up = el("button", { "aria-label": "Pomakni ranije", text: "↑" }), dn = el("button", { "aria-label": "Pomakni kasnije", text: "↓" });
+              up.addEventListener("click", () => moveSongChord(c.songIndex, -1));
+              dn.addEventListener("click", () => moveSongChord(c.songIndex, 1));
+              ed.append(up, dn);
+            }
+            const x = el("button", { "aria-label": "Ukloni akord", text: "✕" });
+            x.addEventListener("click", () => removeChord(c));
+            ed.append(x);
+            chips.appendChild(el("span", { class: "pwrap" }, [b, ed]));
+          } else chips.appendChild(b);
+        }
+        const low = r.onlyLow ? el("span", { class: "plow" }) : null;
+        if (low && mode === "panel") chips.appendChild(low);
+        const topEl = el("small");
+        const row = el("div", { class: mode === "pad" ? "pu-row" : "prow" }, [el("div", { class: "deg" }, [document.createTextNode(r.deg || ""), topEl]), chips]);
+        box.appendChild(row);
+        padRows.push({ row, low: mode === "panel" ? low : null, onlyLow: !!r.onlyLow, topMidi: r.top, topEl });
+      }
+    }
+  }
+  // Root names of the key: pitch class -> major-key spelling used in klapa scores.
+  const KEY_NAMES = ["C", "Des", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"];
+  const keyName = trans => KEY_NAMES[(((8 + trans) % 12) + 12) % 12];
+  // Moves a chord name such as "Es-dur", "f-mol", "Es7" or "Es9" by trans semitones.
+  function transName(name, trans) {
+    const m = name.match(/^([A-Ha-h](?:is|es|s)?)(.*)$/);
+    if (!m) return name;
+    const pcOf = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, h: 11, b: 10 };
+    const pc = pcOf[m[1][0].toLowerCase()] + (/is$/.test(m[1]) ? 1 : /s$/.test(m[1]) && m[1].length > 1 ? -1 : 0);
+    const root = KEY_NAMES[(((pc + trans) % 12) + 12) % 12];
+    return (m[1][0] === m[1][0].toLowerCase() ? root.toLowerCase() : root) + m[2];
+  }
+  function markPresets() {
+    const cur = notes.join(","), tooHigh = state.trans > 0, key = keyName(state.trans);
+    $("presetsKey").textContent = `${key}-duru`;
+    $("presetsTitle").firstChild.textContent = state.bank === "common" ? "Harmonizacije tona 1. tenora u " : state.bank === "all" ? "Svi akordi po najvišem tonu, u " : `${(currentSong() || {}).title || "Pjesma"}, u `;
+    for (const { row, low, onlyLow, topMidi, topEl } of padRows) {
+      topEl.textContent = topMidi === null ? "" : noteName(topMidi + state.trans);
+      if (onlyLow) row.classList.toggle("high", tooHigh);
+      if (low) low.textContent = tooHigh ? "previsoko: samo ispod As-dura" : "samo ispod As-dura";
+    }
+    for (const { b, ns, name, nameEl, notesEl, deg } of padButtons) {
+      const shown = ns.map(n => noteName(n + state.trans)).join(" ");
+      const nm = name ? transName(name, state.trans) : shown;
+      nameEl.textContent = nm;
+      notesEl.textContent = name ? shown : "";
+      b.setAttribute("aria-label", `${deg ? deg + ". stupanj, " : ""}${nm}: ${shown}`);
+      b.setAttribute("aria-pressed", String(b.dataset.notes === cur));
+    }
+    $("puKey").textContent = `${key}-dur`;
+  }
+
+  // bank tools: song picker, adding the current chord, edit mode
+  function renderBankTools() {
+    const box = $("bankTools"); box.innerHTML = "";
+    setPressed("bank", state.bank);
+    if (state.bank === "common") return;
+    if (state.bank === "songs") {
+      const line = el("div", { class: "line" });
+      const sel = el("select", { id: "songSel", "aria-label": "Pjesma" });
+      sel.appendChild(el("option", { value: "", text: (state.songs || []).length ? "Odaberite pjesmu…" : "Još nema pjesama" }));
+      for (const sg of state.songs || []) { const o = el("option", { value: sg.id, text: sg.title }); if (sg.id === state.song) o.selected = true; sel.appendChild(o); }
+      sel.addEventListener("change", () => {
+        state.song = sel.value || null; editMode = false;
+        const sg = currentSong(); if (sg && Number.isFinite(sg.trans)) { state.trans = sg.trans; $("trans").value = sg.trans; }
+        refreshBank();
+      });
+      line.appendChild(sel);
+      box.appendChild(line);
+      const nl = el("div", { class: "line" });
+      const title = el("input", { type: "text", id: "songTitle", placeholder: "Naslov nove pjesme", "aria-label": "Naslov nove pjesme" });
+      const mk = el("button", { class: "mini", text: "Nova pjesma" });
+      const create = () => {
+        const t = title.value.trim(); if (!t) { title.focus(); return; }
+        const sg = { id: "s" + Date.now().toString(36), title: t, trans: state.trans, chords: [] };
+        state.songs = [...(state.songs || []), sg]; state.song = sg.id; editMode = false; refreshBank();
+      };
+      mk.addEventListener("click", create);
+      title.addEventListener("keydown", e => { if (e.key === "Enter") create(); });
+      nl.append(title, mk);
+      box.appendChild(nl);
+    }
+    const canAdd = state.bank === "all" || currentSong();
+    if (canAdd) {
+      const al = el("div", { class: "line" });
+      const nm = el("input", { type: "text", id: "chordName", placeholder: "Ime akorda (nije obavezno)", "aria-label": "Ime akorda" });
+      const add = el("button", { class: "mini", text: state.bank === "songs" ? "Dodaj trenutni akord" : "Dodaj u knjižnicu" });
+      add.addEventListener("click", () => {
+        const voicing = voicingOf(notes), name = nm.value.trim() || knownName(notes);
+        if (state.bank === "songs") { const sg = currentSong(); sg.chords.push({ name, voicing }); sg.trans = state.trans; }
+        else { const k = notes.join(","); if (!(state.lib || []).some(c => parseChord(c.voicing).notes.join(",") === k) && !knownName(notes)) state.lib = [...(state.lib || []), { name, voicing }]; }
+        nm.value = ""; refreshBank();
+      });
+      const ed = el("button", { class: "mini", "aria-pressed": String(editMode), text: "Uredi" });
+      ed.addEventListener("click", () => { editMode = !editMode; refreshBank(); });
+      al.append(nm, add, ed);
+      box.appendChild(al);
+      if (state.bank === "songs" && editMode) {
+        const dl = el("div", { class: "line" });
+        const del = el("button", { class: "mini warn", text: "Obriši pjesmu" });
+        del.addEventListener("click", () => {
+          if (del.dataset.armed) { state.songs = state.songs.filter(x => x.id !== state.song); state.song = null; editMode = false; refreshBank(); return; }
+          del.dataset.armed = "1"; del.textContent = "Dodirnite opet za brisanje";
+        });
+        dl.appendChild(del); box.appendChild(dl);
+      }
+    }
+  }
+  function moveSongChord(i, d) {
+    const sg = currentSong(); if (!sg) return;
+    const j = i + d; if (j < 0 || j >= sg.chords.length) return;
+    [sg.chords[i], sg.chords[j]] = [sg.chords[j], sg.chords[i]]; refreshBank();
+  }
+  function removeChord(c) {
+    if (c.songIndex !== undefined) { const sg = currentSong(); if (sg) sg.chords.splice(c.songIndex, 1); }
+    else if (typeof c.custom === "number") state.lib.splice(c.custom, 1);
+    refreshBank();
+  }
+  function refreshBank() { renderBankTools(); buildPresets(); markPresets(); save(); }
+  function membersText(c, nVoices) {
+    const order = v => (v === notes.length ? -1 : v); // 2. bas first
+    return c.m.slice().sort((a, b) => order(a.v) - order(b.v)).map(p => p.n === 1 ? `${voiceName(p.v)} (pjeva)` : `${voiceName(p.v)} ×${p.n}`).join(" + ");
+  }
+
+  $("bank").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.bank = b.dataset.v; editMode = false; refreshBank(); }));
+  renderBankTools();
+  buildPresets();
+  // vowel buttons
+  for (const v of VOWELS) {
+    const b = el("button", { "data-v": v, "aria-pressed": String(v === state.vowel), "aria-label": `samoglasnik ${v}`, text: v });
+    onPress(b, () => { state.vowel = v; update(); });
+    $("vowels").appendChild(b);
+  }
+  function bindSeg(id, key) {
+    $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state[key] = b.dataset.v; update(); }));
+  }
+  bindSeg("tuning", "tuning");
+  bindSeg("fset", "set");
+  bindSeg("tapMode", "tapMode");
+
+  $("chord").value = state.chord;
+  $("chord").addEventListener("input", () => {
+    const r = parseChord($("chord").value);
+    if (r.err) { $("chordErr").textContent = r.err; return; }
+    $("chordErr").textContent = "";
+    // keep muted voices when only the chord changes; start fresh when the number of voices changes
+    if (r.notes.length !== notes.length) state.muted = [];
+    state.chord = $("chord").value; notes = r.notes; update();
+  });
+  $("thr").value = state.thr;
+  $("thr").addEventListener("input", () => { state.thr = +$("thr").value; update({ soft: true, thr: true }); });
+  $("trans").value = state.trans;
+  $("trans").addEventListener("input", () => { state.trans = +$("trans").value; update(); });
+  $("shift").value = state.shift;
+  $("shift").addEventListener("input", () => { state.shift = +$("shift").value; update(); });
+  $("a4").value = state.a4;
+  $("a4").addEventListener("change", () => { const v = +$("a4").value; if (v >= 380 && v <= 500) { state.a4 = v; update(); } else $("a4").value = state.a4; });
+  $("reset").addEventListener("click", () => { state.custom[state.set] = {}; update(); });
+
+  // ---------- render ----------
+  const levelDb = i => (state.levels && Number.isFinite(state.levels[i]) ? state.levels[i] : 0);
+  const levelLin = i => Math.pow(10, levelDb(i) / 20);
+  const fmtDb = d => `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)} dB`;
+  function renderVoices(f0s) {
+    const box = $("voices"); box.innerHTML = "";
+    const vn = voiceNotes(), low = notes.length;
+    // top voice first, the optional 2. bas last
+    const order = notes.map((m, i) => ({ m, i })).reverse().concat([{ m: vn[low], i: low }]);
+    order.forEach(({ m, i }) => {
+      const on = isOn(i);
+      const label = i === low ? `${voiceName(i)} (oktava niže)` : voiceName(i);
+      const b = el("button", { class: "voice", "aria-pressed": String(on), "aria-label": `${label} ${noteName(m + state.trans)}, ${on ? "uključen" : "isključen"}` }, [
+        el("span", { class: "dot", style: `background:${vcol(i)}` }),
+        el("span", { text: label }),
+        el("span", { class: "note", text: noteName(m + state.trans) }),
+        el("span", { class: "hz mono", text: `${fmtNum(f0s[i], 1)} Hz` })
+      ]);
+      b.addEventListener("click", () => { if (i === low) state.lowBass = !state.lowBass; else state.muted[i] = !state.muted[i]; update(); });
+      const out = el("span", { class: "num", text: fmtDb(levelDb(i)) });
+      const sl = el("input", { type: "range", id: `lvl-${i}`, min: "-18", max: "12", step: "1", value: String(levelDb(i)), "aria-label": `Glasnoća: ${voiceName(i)}` });
+      sl.style.accentColor = vcol(i);
+      sl.addEventListener("input", () => {
+        if (!state.levels) state.levels = [];
+        state.levels[i] = +sl.value; out.textContent = fmtDb(+sl.value);
+        update({ soft: true });
+      });
+      sl.addEventListener("change", () => update({ keepBoosts: true }));
+      sl.addEventListener("dblclick", () => { sl.value = 0; sl.dispatchEvent(new Event("input")); sl.dispatchEvent(new Event("change")); });
+      const row = el("div", { class: "voice-row" + (on ? "" : " off") }, [b, el("div", { class: "lvl" }, [sl, out])]);
+      box.appendChild(row);
+    });
+  }
+
+  function drawChart(an, Fs, f0s, shown) {
+    const svg = $("chart"); svg.innerHTML = "";
+    const W = 1000, Hh = 380, L = 54, R = 14, T = 34, B = 40;
+    const x = f => L + Math.log(f / FMIN_PLOT) / Math.log(FMAX / FMIN_PLOT) * (W - L - R);
+    const y = db => T + Math.min(1, Math.max(0, -db / DBR)) * (Hh - T - B);
+    // SD bands
+    const custom = state.custom[state.set] && state.custom[state.set][state.vowel];
+    if (!custom) {
+      const d = DATA[state.set][state.vowel], k = 1 + state.shift / 100;
+      for (let j = 0; j < 2; j++) {
+        const lo = (d.F[j] - d.sd[j]) * k, hi = (d.F[j] + d.sd[j]) * k;
+        svg.appendChild(sv("rect", { class: "sd", x: x(lo), y: T, width: x(hi) - x(lo), height: Hh - T - B }));
+      }
+    }
+    // grid
+    for (const db of [0, -12, -24, -36, -48]) {
+      svg.appendChild(sv("line", { class: "grid", x1: L, x2: W - R, y1: y(db), y2: y(db) }));
+      svg.appendChild(sv("text", { x: L - 6, y: y(db) + 4, "text-anchor": "end" }, db === 0 ? "0 dB" : fmtNum(db)));
+    }
+    for (const [f, t] of [[100, "100"], [200, "200"], [500, "500"], [1000, "1k"], [2000, "2k"], [5000, "5k"]]) {
+      svg.appendChild(sv("line", { class: "grid", x1: x(f), x2: x(f), y1: T, y2: Hh - B, "stroke-dasharray": "2 4" }));
+      svg.appendChild(sv("text", { x: x(f), y: Hh - B + 16, "text-anchor": "middle" }, t));
+    }
+    svg.appendChild(sv("text", { x: W - R, y: Hh - 6, "text-anchor": "end" }, "Hz"));
+    // envelope
+    let envMax = 0; const pts = [];
+    for (let i = 0; i <= 320; i++) {
+      const f = FMIN_PLOT * Math.pow(FMAX / FMIN_PLOT, i / 320), h = H(f, Fs);
+      pts.push([f, h]); if (h > envMax) envMax = h;
+    }
+    const coords = pts.map(([f, h]) => `${x(f).toFixed(1)},${y(20 * Math.log10(h / envMax)).toFixed(1)}`);
+    svg.appendChild(sv("path", { class: "env-fill", d: `M${x(FMIN_PLOT)},${Hh - B} L${coords.join(" L")} L${x(FMAX)},${Hh - B} Z` }));
+    svg.appendChild(sv("path", { class: "env", d: `M${coords.join(" L")}` }));
+    Fs.slice(0, 3).forEach((F, j) => {
+      const db = 20 * Math.log10(H(F, Fs) / envMax);
+      svg.appendChild(sv("text", { class: "flab", x: x(F), y: Math.max(12, y(db) - 8), "text-anchor": "middle" }, `F${j + 1} ${Math.round(F)}`));
+    });
+    // stems
+    const ringSet = new Map(shown.map((c, k) => [c, `var(--r${k})`]));
+    const nV = notes.length;
+    const stems = an.cl.filter(c => c.db > -DBR && c.f >= FMIN_PLOT);
+    for (const c of stems) {
+      const X = x(c.f), Y = y(c.db), base = Hh - B;
+      let stroke = "var(--muted)", w = 1.5, op = 0.7;
+      if (c.sung) { stroke = vcol(c.m.find(p => p.n === 1).v); w = 3; op = 1; }
+      else if (ringSet.has(c)) { stroke = ringSet.get(c); w = 5; op = 1; }
+      else if (c.voices > 1) { stroke = "var(--bronze)"; w = 2.5; op = 0.75; }
+      svg.appendChild(sv("line", { x1: X, x2: X, y1: base, y2: Y, stroke, "stroke-width": w, opacity: op, "stroke-linecap": "round" }));
+      if (c.sung || ringSet.has(c)) svg.appendChild(sv("circle", { cx: X, cy: Y, r: ringSet.has(c) ? 5 : 3.5, fill: stroke }));
+      const hit = sv("rect", { class: "hit", x: X - 6, y: T, width: 12, height: base - T });
+      const show = () => {
+        const nn = nearest(c.f, state.a4);
+        $("info").innerHTML = "";
+        $("info").append(el("b", { text: `${noteName(nn.midi)}${fmtCents(nn.cents)}` }), document.createTextNode(` · ${fmtNum(c.f, 1)} Hz · ${fmtNum(c.db, 1)} dB · ${membersText(c, nV)}`));
+      };
+      hit.addEventListener("mouseenter", show); hit.addEventListener("click", show);
+      svg.appendChild(hit);
+    }
+    // labels: ring notes and sung notes
+    for (const c of shown) {
+      const nn = nearest(c.f, state.a4);
+      svg.appendChild(sv("text", { class: "ringlab", x: x(c.f), y: y(c.db) - 10, "text-anchor": "middle", style: `fill:${ringSet.get(c)}` }, noteName(nn.midi)));
+    }
+    f0s.forEach((f, i) => {
+      if (!isOn(i) || f < FMIN_PLOT) return;
+      const c = an.cl.find(cc => cc.m.some(p => p.v === i && p.n === 1));
+      if (!c || c.db <= -DBR) return;
+      const t = sv("text", { x: x(f), y: y(c.db) - 8, "text-anchor": "middle", style: `fill:${vcol(i)};font-weight:600` }, noteName(voiceNotes()[i] + state.trans));
+      svg.appendChild(t);
+    });
+  }
+
+  function renderRings(an, nV, shown) {
+    const box = $("rings"); box.innerHTML = "";
+    const list = shown;
+    if (!list.length) { box.appendChild(el("p", { class: "hint", text: `Nijedan alikvot iznad akorda nije jači od praga (${fmtDb(state.thr)}). Spustite prag za note.` })); return; }
+    box.appendChild(el("p", { class: "hint", text: "dB prema najglasnijem pjevanom tonu: 0 dB znači da je zvon glasan kao pjevani glas. Redoslijed je od najjačeg." }));
+    for (const c of list) {
+      const nn = nearest(c.f, state.a4);
+      const k = shown.indexOf(c);
+      const attrs = { class: "ring" + (c.voices > 1 ? " shared" : "") };
+      if (k >= 0) Object.assign(attrs, { "data-key": ringKey(c), role: "button", tabindex: "0", "aria-label": `${noteName(nn.midi)}: dodir pojača ovaj alikvot` });
+      const row = el("div", attrs, [
+        el("span", { class: "n", text: noteName(nn.midi), style: k >= 0 ? `color:var(--r${k})` : "" }),
+        el("span", { class: "num", text: `${fmtNum(c.f, 1)} Hz` }),
+        el("span", { class: "num", text: `${fmtRel(c.rel, 1)} dB` }),
+        el("span", { class: "who", text: membersText(c, nV) + (c.voices > 1 ? ` · ${c.voices} glasa zajedno` : "") })
+      ]);
+      if (k >= 0) {
+        row.style.borderLeftColor = `var(--r${k})`;
+        const key = ringKey(c);
+        row.addEventListener("click", () => onTap(key));
+        row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(key); } });
+        if (boosted.has(key)) row.classList.add("on");
+      }
+      box.appendChild(row);
+    }
+  }
+
+  function renderHeadline(an, nV) {
+    const h = $("headline"); h.innerHTML = "";
+    const r = an.rings[0];
+    if (!r || r.rel < -24) { h.append(el("span", { class: "what", text: "Na ovom samoglasniku i visini akord nema izražen zvon." })); return; }
+    const nn = nearest(r.f, state.a4);
+    h.append(
+      el("span", { class: "big", text: noteName(nn.midi) }),
+      el("span", { class: "what", text: `najjači zvon na /${state.vowel}/: ${fmtNum(r.f, 0)} Hz, ${fmtRel(r.rel, 1)} dB prema najglasnijem pjevanom tonu · ${membersText(r, nV)}` })
+    );
+  }
+
+  function renderHeat(active) {
+    const t = $("heat"); t.innerHTML = "";
+    const offs = []; for (let o = -6; o <= 6; o++) offs.push(o);
+    const head = el("tr", {}, [el("th", { text: "" })]);
+    for (const o of offs) head.appendChild(el("th", { class: "mono", text: noteName(notes[0] + o) }));
+    const thead = el("thead", {}, [head]);
+    const cap = el("tr", {}, [el("th", { text: "" })]);
+    for (const o of offs) cap.appendChild(el("th", { class: "mono", style: "font-weight:400;font-size:0.7rem", text: o === 0 ? "0" : (o > 0 ? `+${o}` : `−${-o}`) }));
+    thead.appendChild(cap);
+    t.appendChild(thead);
+    const tb = el("tbody");
+    for (const v of VOWELS) {
+      const tr = el("tr", {}, [el("th", { class: "v", scope: "row", text: v })]);
+      const Fs = formants(state.set, v, state.shift);
+      for (const o of offs) {
+        const f0s = voiceFreqs(voiceNotes(), o, state.tuning, state.a4);
+        const an = analyze(f0s, Fs, active);
+        const r = an.rings[0];
+        const db = r ? r.rel : -99;
+        const s = Math.max(0, Math.min(1, (db + 18) / 24));
+        const td = el("td", { class: "cell" + (v === state.vowel && o === state.trans ? " cur" : ""), tabindex: "0", role: "button" });
+        td.style.background = `color-mix(in srgb, var(--bronze) ${Math.round(s * 85)}%, var(--surface))`;
+        if (s > 0.62) td.style.color = "var(--bg)";
+        if (r && db > -24) {
+          const nn = nearest(r.f, state.a4);
+          td.append(document.createTextNode(noteName(nn.midi)), el("small", { text: fmtRel(db, 0), style: s > 0.62 ? "color:var(--bg)" : "" }));
+          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o)}: zvon ${noteName(nn.midi)} ${fmtRel(db, 1)} dB`);
+        } else {
+          td.append(document.createTextNode("·"));
+          td.setAttribute("aria-label", `${v}, bas ${noteName(notes[0] + o)}: bez zvona`);
+        }
+        const go = () => { state.vowel = v; if (o >= -7 && o <= 7) { state.trans = o; $("trans").value = o; } update(); };
+        td.addEventListener("click", go);
+        td.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb);
+  }
+
+  function renderFormantTable() {
+    const t = $("fm"); t.innerHTML = "";
+    t.appendChild(el("thead", {}, [el("tr", {}, [el("th", { text: "" }), el("th", { text: "F1 Hz" }), el("th", { text: "F2 Hz" }), el("th", { text: "F3 Hz" }), el("th", { text: "izvor" })])]));
+    const tb = el("tbody");
+    for (const v of VOWELS) {
+      const d = DATA[state.set][v], c = state.custom[state.set][v];
+      const vals = c || d.F;
+      const tr = el("tr", {}, [el("td", { class: "v", text: v })]);
+      for (let k = 0; k < 3; k++) {
+        const inp = el("input", { type: "number", id: `fm-${state.set}-${v}-${k}`, min: "150", max: "4000", step: "1", value: String(vals[k]), "aria-label": `${v} F${k + 1}` });
+        inp.addEventListener("change", () => {
+          const x = +inp.value;
+          if (!(x >= 150 && x <= 4000)) { inp.value = vals[k]; return; }
+          const cur = (state.custom[state.set][v] || d.F).slice(); cur[k] = x;
+          state.custom[state.set][v] = cur; update();
+        });
+        tr.appendChild(el("td", {}, [inp]));
+      }
+      tr.appendChild(el("td", { class: "sd", text: c ? "vaše mjerenje" : `prosjek ± ${d.sd[0]} / ${d.sd[1]}` }));
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb);
+  }
+
+  // ---------- score (abcjs) ----------
+  const ABC_PC = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "_A", "A", "_B", "B"];
+  function abcNote(midi) {
+    const pc = ((midi % 12) + 12) % 12, oct = Math.floor(midi / 12) - 1, s = ABC_PC[pc];
+    const acc = s.length > 1 ? s[0] : "", L = s.slice(-1);
+    if (oct >= 5) return acc + L.toLowerCase() + "'".repeat(oct - 5);
+    return acc + L + ",".repeat(4 - oct);
+  }
+  // Tones the viewer has tapped. Keys: "s<voice index>" for a sung note, "r<Hz>" for an overtone (ringKey).
+  const boosted = new Set();
+  const boostTimers = {};
+  let scoreItems = [];
+  function voiceAt(voices, ch) { return voices.find(v => v.key && ch >= v.pos && ch < v.pos + v.body.length); }
+
+  function renderScore(shown) {
+    const box = $("score");
+    const leg = $("scoreLegend"); leg.innerHTML = "";
+    scoreItems = [];
+    if (!window.ABCJS) { box.textContent = "Notni zapis se nije učitao. Potrebna je internetska veza."; return; }
+    const sung = voiceNotes().map((n, i) => ({ m: n + state.trans, i })).filter(x => isOn(x.i));
+    const rings = [];
+    shown.forEach((c, k) => { const m = nearest(c.f, state.a4).midi; if (!rings.some(r => r.m === m)) rings.push({ m, k, c, key: ringKey(c) }); });
+    const staffOf = m => (m >= 60 ? 0 : 1);
+    // every sung note and every overtone gets its own voice, so each can be tapped on its own
+    const voices = [];
+    // Column 0 holds the sung chord; overtone j stands alone in column j+1, numbered by strength,
+    // so the score reads left to right in the order the overtones enter as the threshold drops.
+    const R = rings.length, rest = n => Array(n).fill("x").join(" ");
+    const pad = (before, note, after) => [before ? rest(before) : "", note, after ? rest(after) : ""].filter(Boolean).join(" ");
+    for (const s of [0, 1]) {
+      sung.filter(x => staffOf(x.m) === s).forEach(x => voices.push({ id: `N${x.i}`, staff: s, body: pad(0, abcNote(x.m), R), key: `s${x.i}`, color: "--ink" }));
+      rings.forEach((r, j) => { if (staffOf(r.m) === s) voices.push({ id: `R${r.k}`, staff: s, body: pad(j + 1, `"^${r.k + 1}."${abcNote(r.m)}`, R - j - 1), key: r.key, color: `--r${r.k}` }); });
+      if (!voices.some(v => v.staff === s)) voices.push({ id: `E${s}`, staff: s, body: rest(R + 1), key: null });
+    }
+    const css = getComputedStyle(document.documentElement);
+    const tok = name => (css.getPropertyValue(name).trim() || "#000000");
+    const ids = s => voices.filter(v => v.staff === s).map(v => v.id).join(" ");
+    let abc = `X:1\nL:1/1\n%%score {(${ids(0)}) | (${ids(1)})}\nK:C\n`;
+    for (const v of voices) {
+      abc += `V:${v.id} clef=${v.staff === 0 ? "treble" : "bass"}\n`;
+      if (v.key && v.key[0] === "r") abc += `%%voicecolor ${tok(v.color)}\n`;
+      v.pos = abc.length;
+      abc += `${v.body} |]\n`;
+    }
+    box.innerHTML = "";
+    // abcjs's own selection is switched off; taps are matched to the nearest notehead below (see the score click handler)
+    const tunes = ABCJS.renderAbc(box, abc, {
+      add_classes: true, foregroundColor: tok("--ink"), staffwidth: 90 + 38 * R, scale: 1, selectTypes: false,
+      paddingtop: 4, paddingbottom: 4, paddingleft: 4, paddingright: 4
+    });
+    const byKey = {};
+    try {
+      for (const line of (tunes[0] && tunes[0].lines) || [])
+        for (const st of line.staff || [])
+          for (const vo of st.voices || [])
+            for (const e of vo) {
+              if (e.el_type !== "note" || !e.abselem || e.rest) continue;
+              const v = voiceAt(voices, e.startChar);
+              if (v) byKey[v.key] = e.abselem.elemset || [];
+            }
+    } catch (err) { /* colouring falls back to %%voicecolor */ }
+    scoreItems = voices.filter(v => v.key).map(v => { const elems = byKey[v.key] || []; return { key: v.key, color: v.color, elems, head: headOf(elems) }; });
+    const svg = box.querySelector("svg");
+    if (svg) {
+      // enlarge as vector graphics (abcjs's own "scale" uses a CSS transform, which does not take up layout space)
+      const w = parseFloat(svg.getAttribute("width")), h = parseFloat(svg.getAttribute("height"));
+      if (w && h) {
+        if (!svg.getAttribute("viewBox")) svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        // as large as the box allows, but never so small that neighbouring notes are hard to tap
+        const zoom = Math.max(1.5, Math.min(SCORE_ZOOM, (box.clientWidth - 8) / w));
+        svg.setAttribute("width", String(w * zoom));
+        svg.setAttribute("height", String(h * zoom));
+        svg.style.transform = "none";
+        box.style.height = ""; box.style.overflow = ""; // abcjs pins the container to the unzoomed height
+      }
+    }
+    styleBoosts();
+    leg.append(el("span", {}, [el("i", { class: "rdot", style: "background:var(--ink)" }), document.createTextNode("pjevani tonovi")]));
+    for (const r of rings) {
+      const nn = nearest(r.c.f, state.a4);
+      leg.append(el("span", {}, [
+        el("i", { class: "rdot", style: `background:var(--r${r.k})` }),
+        document.createTextNode(`${r.k + 1}.`),
+        el("b", { text: noteName(r.m), style: `color:var(--r${r.k})` }),
+        document.createTextNode(`${fmtRel(r.c.rel, 1)} dB${nn.cents ? ` (${nn.cents > 0 ? "+" : "−"}${Math.abs(nn.cents)} c)` : ""}`)
+      ]));
+    }
+    if (!rings.length) leg.append(el("span", { text: `Nijedan alikvot iznad akorda nije jači od praga (${fmtDb(state.thr)}).` }));
+  }
+
+  function headOf(elems) {
+    for (const r of elems) {
+      if (r.classList && r.classList.contains("abcjs-notehead")) return r;
+      const q = r.querySelector && r.querySelector(".abcjs-notehead");
+      if (q) return q;
+    }
+    return elems[0] || null;
+  }
+  // A tap goes to the notehead whose centre is nearest; vertical distance counts double,
+  // because all notes stand in one column and differ mainly in height.
+  $("score").addEventListener("click", ev => {
+    let best = null, bd = Infinity, lim = 18;
+    for (const it of scoreItems) {
+      if (!it.head) continue;
+      const r = it.head.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      const d = Math.hypot((ev.clientX - (r.left + r.width / 2)) * 0.5, ev.clientY - (r.top + r.height / 2));
+      if (d < bd) { bd = d; best = it; lim = Math.max(18, 2.2 * r.height); }
+    }
+    if (best && bd <= lim) onTap(best.key);
+  });
+
+  function styleBoosts() {
+    for (const it of scoreItems) {
+      const on = boosted.has(it.key);
+      const col = on && it.key[0] === "s" ? "var(--accent)" : `var(${it.color})`;
+      for (const root of it.elems) {
+        for (const e of [root, ...(root.querySelectorAll ? root.querySelectorAll("*") : [])]) {
+          e.style.fill = col;
+          e.style.cursor = "pointer";
+          e.style.filter = on ? `drop-shadow(0 0 3px ${col}) drop-shadow(0 0 7px ${col})` : "";
+        }
+      }
+    }
+    document.querySelectorAll("#rings .ring[data-key]").forEach(r => r.classList.toggle("on", boosted.has(r.dataset.key)));
+  }
+  function onTap(key) {
+    if (!key) return;
+    if (state.tapMode === "pulse") {
+      boosted.add(key);
+      clearTimeout(boostTimers[key]);
+      boostTimers[key] = setTimeout(() => { boosted.delete(key); styleBoosts(); applyBoosts(); }, 2000);
+    } else if (boosted.has(key)) boosted.delete(key);
+    else boosted.add(key);
+    styleBoosts();
+    if (!playing && boosted.has(key)) setPlaying(true);
+    else applyBoosts();
+  }
+  // a short highlight that ignores the tap mode: used when an overtone enters the score
+  function pulse(key, ms) {
+    if (boosted.has(key) && !boostTimers[key]) return; // already held on by a tap
+    boosted.add(key);
+    clearTimeout(boostTimers[key]);
+    boostTimers[key] = setTimeout(() => { delete boostTimers[key]; boosted.delete(key); styleBoosts(); applyBoosts(); }, ms);
+    styleBoosts(); applyBoosts();
+  }
+  let prevShown = new Set();
+
+  function setPressed(id, val) { $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+
+  let last = null;
+  // soft: called while a level slider is dragged; keeps the voice list, the taps and the running sound
+  function update(opts = {}) {
+    const soft = !!opts.soft;
+    PC = ["G", "D", "A", "E", "H", "Fis"].includes(keyName(state.trans)) ? PC_SHARP : PC_FLAT;
+    setPressed("vowels", state.vowel); setPressed("tuning", state.tuning); setPressed("fset", state.set); setPressed("tapMode", state.tapMode);
+    // a new chord, vowel or tuning gives a different set of overtones, so earlier taps no longer apply
+    if (!soft && !opts.keepBoosts) {
+      boosted.clear();
+      for (const k of Object.keys(boostTimers)) clearTimeout(boostTimers[k]);
+    }
+    $("transTxt").textContent = state.trans === 0 ? "bez pomaka" : `${state.trans > 0 ? "+" : "−"}${Math.abs(state.trans)} poluton${Math.abs(state.trans) === 1 ? "" : "a"}`;
+    $("transChord").textContent = (state.lowBass ? noteName(notes[0] - 12 + state.trans) + " + " : "") + notes.map(n => noteName(n + state.trans)).join(" ");
+    $("shiftTxt").textContent = `${state.shift > 0 ? "+" : state.shift < 0 ? "−" : ""}${Math.abs(state.shift)} %`;
+    $("thrTxt").textContent = fmtDb(state.thr);
+    const nV = notes.length;
+    const active = activeList();
+    const f0s = voiceFreqs(voiceNotes(), state.trans, state.tuning, state.a4);
+    const Fs = formants(state.set, state.vowel, state.shift);
+    const an = analyze(f0s, Fs, active);
+    if (!soft) { renderVoices(f0s); markPresets(); }
+    const shown = an.rings.filter(c => c.rel > state.thr).slice(0, RING_COLORS);
+    renderHeadline(an, nV);
+    drawChart(an, Fs, f0s, shown);
+    renderScore(shown);
+    renderRings(an, nV, shown);
+    renderPlayStatus(shown); markPlayUi();
+    if (!opts.thr) { renderHeat(active); renderFormantTable(); }
+    // the audio engine prepares an extra sine for the strongest overtones, whatever the threshold
+    if (!soft) last = { f0s, Fs, active, cands: an.rings.slice(0, 16) };
+    save();
+    const now = new Set(shown.map(ringKey));
+    if (opts.thr && playing) for (const k of now) if (!prevShown.has(k)) pulse(k, 1500);
+    prevShown = now;
+    if (soft) applyBoosts();
+    else if (playing) schedulePlay();
+  }
+
+  // ---------- tabs ----------
+  const TABS = ["analiza", "tonaliteti", "formanti"];
+  function showTab(t) {
+    if (!TABS.includes(t)) t = "analiza";
+    state.tab = t;
+    for (const x of TABS) { $(`tab-${x}`).hidden = x !== t; $(`tabbtn-${x}`).setAttribute("aria-selected", String(x === t)); }
+    save();
+  }
+  document.querySelectorAll(".tablist button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ---------- play mode ----------
+  // Pads react the moment a finger lands (an instrument cannot wait for the lift), each finger on its own.
+  // In "Dok držim" the chord sounds while any pad or vowel is held; in "Trajno" it sounds until ▶ is pressed again.
+  const held = new Set();
+  function holdStart(e, btn) {
+    held.add(e.pointerId); btn.classList.add("down");
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    if (state.playMode === "hold" && !playing) setPlaying(true);
+  }
+  function holdEnd(e, btn) {
+    held.delete(e.pointerId); btn.classList.remove("down");
+    if (state.playMode === "hold" && held.size === 0 && playing) setPlaying(false);
+  }
+  function padPress(btn, fn) {
+    btn.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; e.preventDefault(); fn(); holdStart(e, btn); });
+    btn.addEventListener("pointerup", e => holdEnd(e, btn));
+    btn.addEventListener("pointercancel", e => holdEnd(e, btn));
+    btn.addEventListener("click", e => { if (e.detail === 0) fn(); });
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+  }
+  for (const v of [...VOWELS].reverse()) { // i on top, u at the bottom
+    const b = el("button", { "data-v": v, "aria-pressed": "false", "aria-label": `samoglasnik ${v}`, text: v });
+    padPress(b, () => { state.vowel = v; update(); });
+    $("puVowels").appendChild(b);
+  }
+  let wake = null;
+  async function keepAwake() { try { wake = await navigator.wakeLock.request("screen"); } catch (e) { wake = null; } }
+  document.addEventListener("visibilitychange", () => { if (!$("playUi").hidden && document.visibilityState === "visible") keepAwake(); });
+  function openPlay() {
+    $("playUi").hidden = false; document.body.style.overflow = "hidden"; keepAwake();
+    markPlayUi();
+  }
+  function closePlay() {
+    $("playUi").hidden = true; document.body.style.overflow = "";
+    try { wake && wake.release(); } catch (e) { /* ignore */ } wake = null;
+    held.clear();
+  }
+  $("openPlay").addEventListener("click", openPlay);
+  $("puClose").addEventListener("click", closePlay);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("playUi").hidden) closePlay(); });
+  const shiftKey = d => { const t = Math.max(-7, Math.min(7, state.trans + d)); if (t !== state.trans) { state.trans = t; $("trans").value = t; update(); } };
+  $("puDown").addEventListener("click", () => shiftKey(-1));
+  $("puUp").addEventListener("click", () => shiftKey(1));
+  $("puPlay").addEventListener("click", () => setPlaying(!playing));
+  $("puTun").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.tuning = b.dataset.v; update(); }));
+  $("puMode").querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    state.playMode = b.dataset.v; save(); markPlayUi();
+    if (state.playMode === "hold" && held.size === 0 && playing) setPlaying(false);
+  }));
+  function markPlayUi() {
+    setPressed("puTun", state.tuning); setPressed("puMode", state.playMode); setPressed("puVowels", state.vowel);
+    $("puPlay").setAttribute("aria-pressed", String(playing)); $("puPlay").textContent = playing ? "■" : "▶";
+  }
+  function renderPlayStatus(shown) {
+    const box = $("puStatus"); box.innerHTML = "";
+    const nm = knownName(notes);
+    box.appendChild(el("span", { class: "chord", text: nm ? transName(nm, state.trans) : "akord" }));
+    box.appendChild(el("span", { class: "notes-now", text: $("transChord").textContent + ` · /${state.vowel}/` }));
+    shown.slice(0, 3).forEach((c, k) => {
+      const nn = nearest(c.f, state.a4);
+      box.appendChild(el("span", { class: "rg", style: `color:var(--r${k})` }, [document.createTextNode(noteName(nn.midi)), el("small", { text: `${fmtRel(c.rel, 0)} dB` })]));
+    });
+  }
+
+  // ---------- audio ----------
+  // Each sung voice has its own gain (a tapped voice is raised by BOOST_VOICE).
+  // Each shown overtone has an extra sine at its frequency, silent until tapped; in phase with the partials it sits on.
+  const BOOST_VOICE = 2.5, BOOST_RING = 2;
+  let ctx = null, playing = false, live = null, restartTimer = null;
+  function buildVoices(when) {
+    const { f0s, Fs, active, cands } = last;
+    const out = ctx.createGain(); out.gain.setValueAtTime(0, when);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6;
+    out.connect(comp); comp.connect(ctx.destination);
+    let total = 0; const oscs = [], voiceGains = [], ringGains = new Map();
+    f0s.forEach((f0, v) => {
+      if (!active[v]) return;
+      const N = Math.floor(Math.min(FMAX, ctx.sampleRate / 2 - 100) / f0);
+      const real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+      let sum = 0;
+      for (let n = 1; n <= N; n++) { const a = H(n * f0, Fs) / n; imag[n] = a; sum += a * a; }
+      total += Math.sqrt(sum) * levelLin(v);
+      const osc = ctx.createOscillator();
+      osc.setPeriodicWave(ctx.createPeriodicWave(real, imag, { disableNormalization: true }));
+      osc.frequency.value = f0;
+      const g = ctx.createGain(); g.gain.value = levelLin(v) * (boosted.has(`s${v}`) ? BOOST_VOICE : 1);
+      osc.connect(g); g.connect(out); osc.start(when);
+      oscs.push(osc); voiceGains[v] = g;
+    });
+    cands.forEach(c => {
+      const key = ringKey(c);
+      const osc = ctx.createOscillator();
+      osc.frequency.value = c.f;
+      const g = ctx.createGain(); g.gain.value = boosted.has(key) ? BOOST_RING * c.a : 0;
+      osc.connect(g); g.connect(out); osc.start(when);
+      oscs.push(osc); ringGains.set(key, { g, a: c.a });
+    });
+    const level = total > 0 ? 0.32 / total : 0;
+    out.gain.linearRampToValueAtTime(level, when + 0.12);
+    return { out, comp, oscs, level, voiceGains, ringGains };
+  }
+  function applyBoosts() {
+    if (!live || !ctx) return;
+    const t = ctx.currentTime;
+    live.voiceGains.forEach((g, v) => { if (g) g.gain.setTargetAtTime(levelLin(v) * (boosted.has(`s${v}`) ? BOOST_VOICE : 1), t, 0.04); });
+    live.ringGains.forEach((r, key) => r.g.gain.setTargetAtTime(boosted.has(key) ? BOOST_RING * r.a : 0, t, 0.04));
+  }
+  function stopLive(v, when) {
+    if (!v) return;
+    v.out.gain.cancelScheduledValues(when);
+    v.out.gain.setValueAtTime(v.out.gain.value, when);
+    v.out.gain.linearRampToValueAtTime(0, when + 0.12);
+    v.oscs.forEach(o => o.stop(when + 0.15));
+    setTimeout(() => { try { v.comp.disconnect(); } catch (e) {} }, 400);
+  }
+  function startPlay() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { $("playTxt").textContent = "Preglednik ne podržava zvuk"; return; } ctx = new AC(); }
+    if (ctx.state === "suspended") ctx.resume();
+    const now = ctx.currentTime;
+    stopLive(live, now);
+    live = buildVoices(now + 0.02);
+  }
+  function schedulePlay() { clearTimeout(restartTimer); restartTimer = setTimeout(startPlay, 60); }
+  function setPlaying(on) {
+    playing = on;
+    $("play").setAttribute("aria-pressed", String(playing));
+    $("playIcon").textContent = playing ? "■" : "▶";
+    $("playTxt").textContent = playing ? "Zaustavi" : "Sviraj akord";
+    if (playing) startPlay(); else if (ctx) { stopLive(live, ctx.currentTime); live = null; }
+    markPlayUi();
+  }
+  $("play").addEventListener("click", () => setPlaying(!playing));
+
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => update()); } catch (e) { /* older browsers */ }
+  new MutationObserver(() => update()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  showTab(state.tab);
+  update();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function (e) {
+      console.warn("service worker not registered:", e);
+    });
+  });
+}
+</script>
+</body>
+</html>
