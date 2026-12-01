@@ -13,6 +13,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klapski zvon">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* claude.ai's artifact skeleton supplies this; without it, rules like ".play-ui: display grid"
+   override the hidden attribute and play mode / every tab show at once. */
+[hidden] { display: none !important; }
+</style>
 <title>Klapski zvon</title>
 <style>
 /* Layout: a control column beside a wide spectrum chart; ring list, key-by-vowel map and formant table below. */
