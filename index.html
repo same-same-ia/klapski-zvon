@@ -281,6 +281,26 @@ details.more > .field + .field { margin-top: 14px; }
 }
 .pu-vowels button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .pu-vowels button.down { outline: 3px solid var(--bronze); outline-offset: -3px; }
+/* Small phones (iPhone mini/SE, Safari with its bars): tighter header and status, smaller pads,
+   so all ten degree rows fit without scrolling; spare height is shared out to make pads taller. */
+@media (max-width: 430px), (max-height: 760px) {
+  .play-ui { gap: 6px; padding-top: calc(env(safe-area-inset-top, 0px) + 6px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  .pu-head { gap: 6px; }
+  .pu-btn { min-width: 36px; height: 36px; }
+  .pu-play { width: 46px; height: 36px; }
+  .pu-key span { min-width: 4rem; font-size: 1.05rem; }
+  .pu-seg button { padding: 6px 4px; }
+  .pu-status { min-height: 0; gap: 0 10px; padding: 0 2px; line-height: 1.25; }
+  .pu-status .chord { font-size: 1.2rem; }
+  .pu-status .rg { font-size: 1.05rem; }
+  .pu-pads { gap: 4px; grid-auto-rows: minmax(min-content, 1fr); align-content: stretch; }
+  .pu-row { grid-template-columns: 2.2rem minmax(0, 1fr); gap: 4px; }
+  .pu-row .chips { gap: 4px; }
+  .pad { min-height: 40px; padding: 4px 6px; border-radius: 8px; }
+  .pad b { font-size: 0.92rem; line-height: 1.2; }
+  .pad span { line-height: 1.15; }
+  .pu-vowels { gap: 4px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
