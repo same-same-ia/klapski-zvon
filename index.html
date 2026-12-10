@@ -342,6 +342,10 @@ details.more > .field + .field { margin-top: 14px; }
 .pu-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; min-width: 40px; height: 40px; font-size: 1.1rem; }
 .pu-key { display: flex; align-items: center; gap: 6px; }
 .pu-key span { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; min-width: 4.5rem; text-align: center; }
+/* the key is labelled as a key, with its signature, so it is not read as the chord's name in the status line */
+.pu-keylab { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.pu-keylab small { font: normal 400 0.62rem var(--font-data); color: var(--muted); white-space: nowrap; }
+.pu-status .chord small { font-size: 0.62em; color: var(--muted); margin-left: 6px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; vertical-align: 0.15em; }
 .pu-play { border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); width: 52px; height: 40px; font-size: 1.1rem; }
 .pu-play[aria-pressed="true"] { background: var(--bronze); }
 .pu-seg { flex: 1 1 9rem; max-width: 14rem; }
@@ -380,6 +384,14 @@ details.more > .field + .field { margin-top: 14px; }
 .pad[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .pad[aria-pressed="true"] span { color: var(--accent-ink); }
 .pad.down { outline: 3px solid var(--bronze); outline-offset: -3px; }
+/* the ring this chord gives on its vowel: a bronze bar along the bottom (length = strength, the Tonaliteti scale)
+   and the ring's name top right, shown only where the pad is wide enough to keep the chord name whole */
+.pad { position: relative; overflow: hidden; container-type: inline-size; }
+.pad .rbar { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--bronze); border-radius: 0 2px 0 0; pointer-events: none; }
+.pad .rn { position: absolute; top: 6px; right: 7px; display: none; font: normal 600 0.72rem var(--font-data); color: var(--bronze); pointer-events: none; }
+@container (min-width: 96px) { .pad.has-rn .rn { display: block; } .pad.has-rn b { padding-right: 2.3em; } }
+.pad[aria-pressed="true"] .rbar { background: var(--accent-ink); opacity: 0.75; }
+.pad[aria-pressed="true"] .rn { color: var(--accent-ink); }
 .pu-row.high .pad { opacity: 0.45; }
 .pu-vowels { display: grid; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .pu-vowels button {
@@ -387,6 +399,10 @@ details.more > .field + .field { margin-top: 14px; }
   font-family: var(--font-display); font-weight: 700; font-size: 2rem; touch-action: none;
 }
 .pu-vowels button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* under each vowel: the ring the current chord would give on it */
+.pu-vowels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1; padding: 2px; min-width: 0; }
+.pu-vowels .vr { font: normal 400 0.7rem var(--font-data); color: var(--bronze); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pu-vowels button[aria-pressed="true"] .vr { color: var(--accent-ink); }
 .pu-vowels button.down { outline: 3px solid var(--bronze); outline-offset: -3px; }
 /* Small phones (iPhone mini/SE, Safari with its bars): tighter header and status, smaller pads,
    so all ten degree rows fit without scrolling; spare height is shared out to make pads taller. */
@@ -478,6 +494,28 @@ table.sp-ftab th, table.sp-ftab td { padding: 3px 10px 3px 0; text-align: left; 
 table.sp-ftab td { font-family: var(--font-data); text-align: right; }
 table.sp-ftab th { color: var(--muted); font-weight: 600; }
 .sp-tab details summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+/* vowel chart (trapezoid): drag the point between the vowels, like picking a colour; the strip's 6th button opens it */
+.sp-r1 .seg.vowels { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sp-chart-btn svg { width: 22px; height: 17px; display: block; margin: auto; }
+.sp-chart { flex: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; display: grid; gap: 2px; }
+#spChartSvg { display: block; width: 100%; height: 150px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+@media (min-width: 861px) { #spChartSvg { height: 180px; } }
+.sp-chart-txt { margin: 0; font: 0.8rem var(--font-data); color: var(--muted); min-height: 1.2em; }
+#spChartSvg text { font-family: var(--font-data); font-size: 10px; fill: var(--muted); }
+#spChartSvg .vl { font-family: var(--font-display); font-weight: 700; font-size: 15px; fill: var(--ink); }
+/* fullscreen picture: only the waves, with a thin bar; two fingers zoom the pitch range */
+.sp-wave-box, .song-wave-box { position: relative; }
+.fs-open { position: absolute; top: 4px; right: 4px; z-index: 2; width: 30px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.fs-open svg { width: 16px; height: 16px; display: block; margin: auto; }
+.fs-view { position: fixed; inset: 0; z-index: 55; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; gap: 6px;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) max(8px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 6px) max(8px, env(safe-area-inset-left, 0px)); }
+.fs-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fs-title { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-display); font-weight: 700; }
+.fs-title small { font-family: var(--font-data); font-weight: 400; font-size: 0.8rem; color: var(--muted); margin-left: 6px; }
+#fsLoop[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fs-canvas { position: relative; flex: 1 1 auto; min-height: 0; }
+#fsWave { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+.fs-hint { margin: 0; font-size: 0.75rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -559,7 +597,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
 
       <div class="field">
         <label class="label" for="a4">Ugodba a1 (Hz)</label>
-        <input id="a4" type="number" min="400" max="480" step="1" value="440">
+        <input id="a4" type="number" min="380" max="500" step="1" value="440">
       </div>
 
       <details class="more">
@@ -620,7 +658,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
         <button data-v="just" aria-pressed="true">Čisto</button>
         <button data-v="et" aria-pressed="false">Temp.</button>
       </div>
-      <label class="ps"><span class="label">a1</span><input id="psA4" type="number" min="400" max="480" step="1" value="440"></label>
+      <label class="ps"><span class="label">a1</span><input id="psA4" type="number" min="380" max="500" step="1" value="440"></label>
       <label class="ps wide"><span class="label">Formanti</span><input id="psShift" type="range" min="-20" max="20" step="1" value="0"><span class="mono" id="psShiftTxt">0 %</span></label>
       <label class="ps wide"><span class="label">Prag</span><input id="psThr" type="range" min="-40" max="0" step="1" value="-24"><span class="mono" id="psThrTxt">−24 dB</span></label>
       <div class="seg two" role="group" aria-label="Formanti: muški ili ženski" id="psSet">
@@ -643,7 +681,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     </div>
     <details class="song-spec" id="songSpec" open>
       <summary>Spektar: alikvoti nakon filtra</summary>
-      <div class="song-wave-box"><canvas id="songWave" role="img" aria-label="Alikvoti odabranog akorda kao valovi, desno filtar samoglasnika"></canvas></div>
+      <div class="song-wave-box"><button class="fs-open" data-fs aria-label="Spektar preko cijelog zaslona"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><canvas id="songWave" role="img" aria-label="Alikvoti odabranog akorda kao valovi, desno filtar samoglasnika"></canvas></div>
       <p class="song-wave-note" id="songWaveNote"></p>
     </details>
     <div class="song-edit panel" id="songEdit"></div>
@@ -699,10 +737,14 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
         </div>
         <div class="sp-r2">
           <label class="sp-sl"><span class="label">Formanti</span><input id="spShift" type="range" min="-20" max="20" step="1" value="0" aria-label="Pomak svih formanata"><span class="mono" id="spShiftTxt">0 %</span></label>
-          <label class="sp-sl"><span class="label">Osnovni tonovi</span><input id="spFund" type="range" min="-42" max="0" step="1" value="0" aria-label="Glasnoća osnovnih (pjevanih) tonova"><span class="mono" id="spFundTxt">0 dB</span></label>
+          <label class="sp-sl"><span class="label">Osnovni tonovi</span><input id="spFund" type="range" min="-42" max="12" step="1" value="0" aria-label="Glasnoća osnovnih (pjevanih) tonova"><span class="mono" id="spFundTxt">0 dB</span></label>
         </div>
       </div>
-      <div class="sp-wave-box"><canvas id="spWave" role="img" aria-label="Alikvoti akorda kao valovi, desno filtar samoglasnika"></canvas></div>
+      <div class="sp-chart" id="spChart" hidden>
+        <svg id="spChartSvg" role="application" aria-label="Karta samoglasnika: povuci točku između samoglasnika, dodir na slovo vraća na njega"></svg>
+        <p class="sp-chart-txt" id="spChartTxt" aria-live="polite"></p>
+      </div>
+      <div class="sp-wave-box"><button class="fs-open" data-fs aria-label="Spektar preko cijelog zaslona"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><canvas id="spWave" role="img" aria-label="Alikvoti akorda kao valovi, desno filtar samoglasnika"></canvas></div>
     </section>
     <section class="sp-nums-sec" aria-labelledby="spNumsH">
       <div class="sp-head">
@@ -775,7 +817,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     <button class="pu-btn" id="puClose" aria-label="Zatvori svirački način">✕</button>
     <div class="pu-key">
       <button class="pu-btn" id="puDown" aria-label="Poluton niže">−</button>
-      <span id="puKey">As-dur</span>
+      <div class="pu-keylab"><small id="puSig">tonalitet · 4♭</small><span id="puKey">As-dur</span></div>
       <button class="pu-btn" id="puUp" aria-label="Poluton više">+</button>
     </div>
     <button class="pu-play" id="puPlay" aria-pressed="false">▶</button>
@@ -809,6 +851,18 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
       <button data-act="next" class="next">Sljedeći</button>
     </div>
   </div>
+</div>
+
+<div class="fs-view" id="fsView" hidden role="dialog" aria-modal="true" aria-label="Spektar preko cijelog zaslona">
+  <div class="fs-bar">
+    <button class="pu-btn" id="fsClose" aria-label="Zatvori cijeli zaslon">✕</button>
+    <button class="pu-play" id="fsPlay" aria-pressed="false">▶</button>
+    <button class="pu-btn" id="fsLoop" aria-label="Ponavljaj pjesmu" aria-pressed="false" hidden>⟲</button>
+    <span class="fs-title" id="fsTitle"></span>
+    <button class="mini" id="fsReset" aria-label="Cijeli raspon visina" hidden>↕ sve</button>
+  </div>
+  <div class="fs-canvas"><canvas id="fsWave" role="img" aria-label="Alikvoti preko cijelog zaslona"></canvas></div>
+  <p class="fs-hint" id="fsHint">Dva prsta zumiraju visine · jedan prst pomiče · dvostruki dodir vraća cijeli raspon</p>
 </div>
 
 <div class="sheet" id="chordSheet" hidden role="dialog" aria-modal="true" aria-labelledby="chordSheetH">
@@ -877,7 +931,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   };
 
   // ---------- state ----------
-  const state = { schema: 2, chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, songPos: 0, playMode: "hold", names: "abc", tab: "analiza", specOpen: true, muted: [], custom: { m: {}, f: {} }, fundDb: 0, cents: [], axis: "log", pin: null };
+  const state = { schema: 2, chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, songPos: 0, playMode: "hold", names: "abc", tab: "analiza", specOpen: true, muted: [], custom: { m: {}, f: {} }, fundDb: 0, cents: [], axis: "log", pin: null, vpt: null, vchart: false };
   // ?test (tests/run.html) keeps its data under its own key and exposes internals as window.KZ_TEST
   const TEST = new URLSearchParams(location.search).has("test");
   const KEY = TEST ? "klapski-zvon-test" : "klapski-zvon-v1";
@@ -934,8 +988,10 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     pick("playMode", x => x === "hold" || x === "latch");
     pick("names", x => x === "abc" || x === "deg");
     pick("tab", x => TAB_NAMES.includes(x));
-    pick("fundDb", x => isNum(x, -42, 0));
+    pick("fundDb", x => isNum(x, -42, 12));
     pick("axis", x => x === "log" || x === "lin");
+    pick("vchart", x => typeof x === "boolean");
+    if (o.vpt && typeof o.vpt === "object" && isNum(o.vpt.f1, 150, 1200) && isNum(o.vpt.f2, 400, 3200)) r.vpt = { f1: o.vpt.f1, f2: o.vpt.f2 };
     if (Array.isArray(o.cents)) r.cents = o.cents.slice(0, 7).map(x => (isNum(x, -50, 50) ? x : 0));
     if (o.pin && typeof o.pin === "object" && typeof o.pin.label === "string" && o.pin.v && typeof o.pin.v === "object") {
       const v = {}; for (const [k, x] of Object.entries(o.pin.v)) v[k] = typeof x === "number" && Number.isFinite(x) ? x : typeof x === "string" ? x : null;
@@ -1093,7 +1149,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     }
   } catch (e) { /* storage unavailable */ }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ schema: 2, chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, songPos: state.songPos, playMode: state.playMode, names: state.names, tab: state.tab, specOpen: state.specOpen, custom: state.custom, fundDb: state.fundDb, cents: state.cents, axis: state.axis, pin: state.pin })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ schema: 2, chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, songPos: state.songPos, playMode: state.playMode, names: state.names, tab: state.tab, specOpen: state.specOpen, custom: state.custom, fundDb: state.fundDb, cents: state.cents, axis: state.axis, pin: state.pin, vpt: state.vpt, vchart: state.vchart })); } catch (e) { /* ignore */ }
   }
 
   // ---------- music helpers ----------
@@ -1157,6 +1213,18 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const k = 1 + shift / 100;
     return [...F3, ...HIGH[set]].map(f => f * k);
   }
+  // A point on the Spektar vowel chart (state.vpt = { f1, f2 }, unshifted Hz) in place of a vowel: F1 and F2 from
+  // the point, F3 from the five vowels around it (weighted by closeness in octaves), F4/F5 and the shift as usual.
+  // Like the fundamentals slider it is a trial setting: it counts only while the Spektar tab is shown.
+  const baseF = v => (state.custom[state.set] && state.custom[state.set][v]) || DATA[state.set][v].F;
+  const ptOn = () => spektarOn() && !!state.vpt;
+  function pointFs() {
+    const { f1, f2 } = state.vpt, k = 1 + state.shift / 100;
+    let w = 0, f3 = 0;
+    for (const v of VOWELS) { const b = baseF(v), d = Math.hypot(Math.log2(f1 / b[0]), Math.log2(f2 / b[1])), wi = 1 / Math.max(1e-3, d) ** 2; w += wi; f3 += wi * b[2]; }
+    return [f1, f2, f3 / w, ...HIGH[state.set]].map(f => f * k);
+  }
+  const vowelFs = v => (ptOn() ? pointFs() : formants(state.set, v, state.shift));
   function H(f, Fs) {
     let g = 1;
     for (let k = 0; k < Fs.length; k++) {
@@ -1200,6 +1268,9 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
       c.voices = new Set(c.m.map(p => p.v)).size;
       if (c.a > ref) ref = c.a;
     }
+    // The scale (0 dB = the loudest tone) is always taken with the fundamentals at full strength, so the
+    // fundamentals slider moves only the fundamentals: the overtones keep their place in the picture.
+    if (fg !== 1) ref = fullRef(f0s, Fs, active);
     for (const c of cl) { c.db = 20 * Math.log10(c.a / ref); c.rel = 20 * Math.log10(c.a / sungRef); }
     for (const p of parts) p.db = 20 * Math.log10(p.a / ref);
     const O = parts.reduce((s, p) => s + p.a * p.a, 0);
@@ -1212,6 +1283,19 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     }
     for (const g of groups) { const fs = g.m.map(p => p.f); g.spread = Math.max(...fs) - Math.min(...fs); g.voices = g.m.length; g.ph = (g.first * 0.0137) % 1; for (const p of g.m) p.g = g; }
     return { cl, rings, top, parts, groups, ref, S, O };
+  }
+
+  // The loudest 6-cent cluster of the chord with every fundamental at full strength (see analyze).
+  function fullRef(f0s, Fs, active) {
+    const ps = [];
+    f0s.forEach((f0, v) => { if (active[v]) { const g = levelLin(v); for (let n = 1; n * f0 <= FMAX; n++) ps.push([n * f0, g * H(n * f0, Fs) / n]); } });
+    ps.sort((x, y) => x[0] - y[0]);
+    let best = 1e-12, first = 0, s2 = 0;
+    for (const [f, a] of ps) {
+      if (first && 1200 * Math.log2(f / first) <= TOL) s2 += a * a; else { first = f; s2 = a * a; }
+      best = Math.max(best, Math.sqrt(s2));
+    }
+    return best;
   }
 
   // ---------- DOM ----------
@@ -1365,13 +1449,15 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
           if (mode === "pad" && c.rest) continue;   // rests are skipped when playing by hand
           const ch = parseChord(c.voicing), ns = ch.notes;
           const nameEl = el("b"), notesEl = el("span");
-          const b = el("button", { class: (mode === "pad" ? "pad" : "pchip") + (c.rest ? " rest" : ""), "aria-pressed": "false" }, [nameEl, notesEl]);
+          // play-mode pads also carry the ring of this chord on its vowel: a bar along the bottom and the ring's name
+          const rnEl = mode === "pad" ? el("em", { class: "rn" }) : null, barEl = mode === "pad" ? el("i", { class: "rbar" }) : null;
+          const b = el("button", { class: (mode === "pad" ? "pad" : "pchip") + (c.rest ? " rest" : ""), "aria-pressed": "false" }, mode === "pad" ? [nameEl, notesEl, rnEl, barEl] : [nameEl, notesEl]);
           b.dataset.notes = ns.join(",");
           const choose = c.songIndex === undefined ? () => chooseChord(c.voicing)
             : mode === "pad" ? () => { seqStop(); selectEvent(c.songIndex); posSounded = true; } : () => selectEvent(c.songIndex);
           if (mode === "pad") padPress(b, choose);
           else onPress(b, choose);
-          padButtons.push({ b, ns, ch, name: c.name || "", nameEl, notesEl, deg: r.deg, songIndex: c.songIndex, num: c.num, rest: c.rest, vowel: c.vowel });
+          padButtons.push({ b, ns, ch, name: c.name || "", nameEl, notesEl, deg: r.deg, songIndex: c.songIndex, num: c.num, rest: c.rest, vowel: c.vowel, voicing: c.voicing, rnEl, barEl });
           if (mode === "panel" && editMode && (c.songIndex !== undefined || typeof c.custom === "number")) {
             const ed = el("span", { class: "pedit" });
             if (c.songIndex !== undefined) {
@@ -1396,6 +1482,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     }
   }
   const keyName = trans => cap(spellName(...TONIC[mod(8 + trans, 12)]));
+  // key signature of each major key the app can reach: sharps positive, flats negative
+  const KEY_SIG = { C: 0, G: 1, D: 2, A: 3, E: 4, H: 5, Fis: 6, F: -1, B: -2, Es: -3, As: -4, Des: -5 };
   // A chord name such as "Es-dur", "f-mol", "Es7" or "Es9": root (upper case = major, lower = minor) and the rest.
   // Anything else (a name the viewer typed, e.g. "Završni") is not a chord name and is never transposed.
   function parseChordName(name) {
@@ -1436,25 +1524,51 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
       if (low) low.textContent = tooHigh ? "previsoko: samo ispod As-dura" : "samo ispod As-dura";
     }
     const sg = state.bank === "songs" ? currentSong() : null, next = sg ? nextSung(sg, state.songPos, 1) : -1;
-    for (const { b, ch, name, nameEl, notesEl, deg, songIndex, num, rest, vowel } of padButtons) {
+    const playOpen = !$("playUi").hidden;
+    for (const { b, ch, name, nameEl, notesEl, deg, songIndex, num, rest, vowel, voicing, rnEl, barEl } of padButtons) {
       const shown = chordText(ch);
       const nm = name ? chordLabel(name) : shown;
+      // play-mode pad: the ring this chord gives on its vowel (a song event's own vowel, else the current one)
+      let ringTxt = "";
+      if (barEl) {
+        const ring = playOpen && !rest ? ringInfo({ voicing, vowel }) : null;
+        b.classList.toggle("has-rn", !!ring);
+        rnEl.textContent = ring ? ring.name : "";
+        barEl.style.width = ring ? `${Math.round(ring.s * 100)}%` : "0";
+        ringTxt = ring ? `, zvono ${ring.name} ${fmtRel(ring.rel, 0)} dB` : "";
+      }
       if (songIndex !== undefined) {
         // a song is a numbered sequence: the current event is marked by its place, not by its notes
         nameEl.textContent = rest ? "stanka" : `${num}. ${nm}`;
         notesEl.textContent = rest ? "" : (vowel ? `/${vowel}/ ` : "") + (name ? shown : "");
-        b.setAttribute("aria-label", rest ? `${songIndex + 1}. stanka` : `${num}. ${nm}: ${shown}${vowel ? ", samoglasnik " + vowel : ""}`);
+        b.setAttribute("aria-label", rest ? `${songIndex + 1}. stanka` : `${num}. ${nm}: ${shown}${vowel ? ", samoglasnik " + vowel : ""}${ringTxt}`);
         b.setAttribute("aria-pressed", String(songIndex === state.songPos));
         b.classList.toggle("next", songIndex === next);
         continue;
       }
       nameEl.textContent = nm;
       notesEl.textContent = name ? shown : "";
-      b.setAttribute("aria-label", `${deg ? deg + ". stupanj melodije, " : ""}${nm}: ${shown}`);
+      b.setAttribute("aria-label", `${deg ? deg + ". stupanj melodije, " : ""}${nm}: ${shown}${ringTxt}`);
       b.setAttribute("aria-pressed", String(b.dataset.notes === cur));
     }
     $("puKey").textContent = `${key}-dur`;
+    if (sg && playOpen) keepSongPadInView();
+    const sig = KEY_SIG[key] || 0;
+    $("puSig").textContent = sig ? `tonalitet · ${Math.abs(sig)}${sig > 0 ? "♯" : "♭"}` : "tonalitet";
     setPressed("names", state.names); setPressed("puNames", state.names);
+  }
+
+  // A long song runs past the bottom of the play-mode pads, and the pads cannot be scrolled by finger (a finger on
+  // them plays). So the list follows the song: the next event is brought into view where it fits, the current one always.
+  function keepSongPadInView() {
+    const box = $("puPads"); if (box.scrollHeight <= box.clientHeight) return;
+    const show = p => {
+      if (!p) return;
+      const b = box.getBoundingClientRect(), r = p.getBoundingClientRect();
+      if (r.top < b.top) box.scrollTop += r.top - b.top - 4;
+      else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 4;
+    };
+    show(box.querySelector(".pad.next")); show(box.querySelector('.pad[aria-pressed="true"]'));
   }
 
   // bank tools: song picker, adding the current chord, edit mode
@@ -1601,7 +1715,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // (and so also for a song that keeps playing there); everywhere else the voices sound as written.
   const FUND_OFF = -42;   // the fundamentals slider at its left end switches the sung tones off
   const spektarOn = () => state.tab === "spektar";
-  const fundGain = () => (!spektarOn() ? 1 : state.fundDb <= FUND_OFF ? 0 : Math.pow(10, state.fundDb / 20));
+  const FUND_MAX = 12;     // and at its right end raises them 12 dB above how they are sung
+  const fundGain = () => (!spektarOn() ? 1 : state.fundDb <= FUND_OFF ? 0 : Math.pow(10, Math.min(state.fundDb, FUND_MAX) / 20));
   const centsOf = i => (spektarOn() && Number.isFinite(state.cents[i]) ? state.cents[i] : 0);
   const tuned = f0s => f0s.map((f, i) => f * Math.pow(2, centsOf(i) / 1200));
   const fmtDb = d => `${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d)} dB`;
@@ -1971,16 +2086,19 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // soft: called while a level slider is dragged; keeps the voice list, the taps and the running sound
   // ---------- song: analysis per event and the ring line ----------
   // Global settings that change the overtones; part of the cache key, so any change recomputes the line.
-  const settingsKey = () => JSON.stringify([state.trans, state.tuning, state.a4, state.set, state.shift, state.lowBass, state.muted, state.levels, state.thr, state.custom, spektarOn() ? [state.fundDb, state.cents] : 0]);
+  const settingsKey = () => JSON.stringify([state.trans, state.tuning, state.a4, state.set, state.shift, state.lowBass, state.muted, state.levels, state.thr, state.custom, spektarOn() ? [state.fundDb, state.cents, state.vpt] : 0]);
   const eventCache = new Map();
   // Analysis of one event (its voicing and vowel, or the current vowel) under the current settings.
   // The packet { f0s, Fs, active, cands } is the same shape as `last`, so the audio engine can play it.
-  function analyzeEvent(ev) {
-    const vowel = tryVowel || ev.vowel || state.vowel, key = `${ev.voicing}|${vowel}|${settingsKey()}`;
+  // `vowel` forces one vowel (the play-mode vowel buttons compare all five for the same chord).
+  // In Spektar a point on the vowel chart stands in for every vowel that is not forced.
+  function analyzeEvent(ev, forced) {
+    const vowel = forced || tryVowel || ev.vowel || state.vowel, pt = !forced && ptOn();
+    const key = `${ev.voicing}|${vowel}|${pt ? "pt" : ""}|${settingsKey()}`;
     if (eventCache.has(key)) return eventCache.get(key);
     const ns = parseChord(ev.voicing).notes, vn = [...ns, ns[0] - 12];
     const active = vn.map((_, i) => (i === ns.length ? !!state.lowBass : !state.muted[i]));
-    const f0s = tuned(voiceFreqs(vn, state.trans, state.tuning, state.a4)), Fs = formants(state.set, vowel, state.shift);
+    const f0s = tuned(voiceFreqs(vn, state.trans, state.tuning, state.a4)), Fs = pt ? pointFs() : formants(state.set, vowel, state.shift);
     const an = analyze(f0s, Fs, active);
     const upper = upperVoice(ns);
     const pkt = { f0s, Fs, active, cands: an.rings.slice(0, 16), rings: an.rings, sung: vn.filter((_, i) => active[i]).map(n => n + state.trans),
@@ -1989,6 +2107,14 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     if (eventCache.size > 400) eventCache.clear();
     eventCache.set(key, pkt);
     return pkt;
+  }
+  // Strongest ring above the threshold for one event (its own vowel, or `vowel` when given), for the play-mode
+  // pads and vowel buttons: its name, spelled like the chord sheet does, its dB, and a strength 0–1 on the
+  // Tonaliteti colour scale (−18 dB → 0, +6 dB → 1; anything above the threshold still gets a sliver).
+  function ringInfo(ev, vowel) {
+    const r = (vowel ? analyzeEvent(ev, vowel) : analyzeEvent(ev)).rings.find(c => c.rel > state.thr);
+    if (!r) return null;
+    return { name: noteName(nearest(r.f, state.a4).midi, state.trans, parseChord(ev.voicing)), rel: r.rel, s: Math.max(0.06, Math.min(1, (r.rel + 18) / 24)) };
   }
   // The two strongest rings above the threshold for every event (null for a rest or when nothing rings).
   function ringLine(song) {
@@ -2304,7 +2430,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // ---------- playing a song: in tempo (sequencer) or by hand (Sljedeći / Natrag) ----------
   let seq = null, seqTimer = 0, seqRaf = 0, seqQueue = [], seqLoop = false, posSounded = false, seqVs = [];
   const seqRunning = () => !!seq;
-  function markSeqUi() { renderSongBar(); if (typeof markSongPlayUi === "function") markSongPlayUi(); if (spektarOn()) { markSpPlay(); renderSpSong(); } waveTick(); }
+  function markSeqUi() { renderSongBar(); if (typeof markSongPlayUi === "function") markSongPlayUi(); if (spektarOn()) { markSpPlay(); renderSpSong(); } renderFs(); waveTick(); }
   function seqStart(from) {
     const sg = currentSong(); if (!sg || !sg.chords.length || !audioCtx()) return;
     seqStop(); if (playing) setPlaying(false);
@@ -2378,6 +2504,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   }
   // the canvas on screen: the song tab's (when its spectrum is open) or the Spektar tab's
   function waveView() {
+    if (fsOn) return { cv: $("fsWave"), song: state.tab === "pjesma", fs: true };
     if (state.tab === "pjesma" && $("songSpec").open) return { cv: $("songWave"), song: true };
     if (state.tab === "spektar") return { cv: $("spWave"), song: false };
     return null;
@@ -2386,16 +2513,35 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const cs = getComputedStyle(document.documentElement), g = n => cs.getPropertyValue(n).trim();
     wcol = { accent: g("--accent"), ink: g("--ink"), muted: g("--muted"), line: g("--line"), panel: g("--bg"), fill: g("--band"), bronze: g("--bronze"), bronzeSoft: g("--bronze-soft"), v: [0, 1, 2, 3, 4, 5, 6].map(i => g(`--v${i}`)) };
   }
-  function waveGeom(W, Hh) {
+  // The axis in "u" units: log(Hz) on the octave axis, Hz on the linear one. range = [lo, hi] in u (zoom), or null.
+  const axisU = f => (state.axis === "lin" ? f : Math.log(f)), axisF = u => (state.axis === "lin" ? u : Math.exp(u));
+  const fullU = () => (state.axis === "lin" ? [0, WAVE_FHI] : [Math.log(WAVE_FLO), Math.log(WAVE_FHI)]);
+  function waveGeom(W, Hh, range) {
     const narrow = W < 520, axisW = narrow ? 30 : 38, gap = narrow ? 6 : 10, top = 26, bot = 8;
     const lw = Math.round((W - axisW - gap) * (narrow ? 0.56 : 0.6));
-    const y0 = top + 10, y1 = Hh - bot - 10, lin = state.axis === "lin";
+    const y0 = top + 10, y1 = Hh - bot - 10, [u0, u1] = range || fullU();
+    const fLo = Math.max(state.axis === "lin" ? 1 : WAVE_FLO * 0.99, axisF(u0)), fHi = axisF(u1);
     return {
-      narrow, top, y0, y1, labelW: narrow ? 72 : 86,
+      narrow, top, y0, y1, labelW: narrow ? 72 : 86, zoomed: !!range, fLo, fHi, inR: f => f >= fLo && f <= fHi,
       L: { x0: axisW, x1: axisW + lw }, R: { x0: axisW + lw + gap, x1: W },
-      yOf: lin ? f => y1 - f / WAVE_FHI * (y1 - y0) : f => y1 - Math.log(f / WAVE_FLO) / Math.log(WAVE_FHI / WAVE_FLO) * (y1 - y0),
-      fOf: lin ? y => (y1 - y) / (y1 - y0) * WAVE_FHI : y => WAVE_FLO * Math.pow(WAVE_FHI / WAVE_FLO, (y1 - y) / (y1 - y0))
+      yOf: f => y1 - (axisU(Math.max(f, 1e-3)) - u0) / (u1 - u0) * (y1 - y0),
+      fOf: y => axisF(u0 + (y1 - y) / (y1 - y0) * (u1 - u0))
     };
+  }
+  // Grid lines: the usual ones over the whole range; when zoomed in, as many round values as fit 24 px apart.
+  function waveTicks(G) {
+    if (!G.zoomed) return state.axis === "lin" ? [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] : [100, 200, 300, 500, 1000, 2000, 3000, 4000];
+    if (state.axis === "lin") {
+      const step = [50, 100, 200, 250, 500, 1000].find(st => (G.fHi - G.fLo) / st <= 9) || 1000, out = [];
+      for (let f = Math.ceil(G.fLo / step) * step; f <= G.fHi; f += step) if (f > 0) out.push(f);
+      return out;
+    }
+    const out = [];
+    for (const f of [50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 2500, 3000, 3500, 4000]) {
+      if (!G.inR(f)) continue;
+      if (!out.length || G.yOf(out[out.length - 1]) - G.yOf(f) >= 24) out.push(f);
+    }
+    return out;
   }
   // The key a tap on a cluster uses: a sung pitch raises that voice ("s<i>"), any other partial its own tone ("r<Hz>").
   function clusterKey(c) {
@@ -2416,7 +2562,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     if (!W || !Hh) return;
     if (wv.width !== Math.round(W * dpr) || wv.height !== Math.round(Hh * dpr)) { wv.width = Math.round(W * dpr); wv.height = Math.round(Hh * dpr); }
     const cx = wv.getContext("2d"); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, Hh);
-    const G = waveGeom(W, Hh), { narrow, L, R, top, y0, y1, yOf, fOf } = G;
+    const G = waveGeom(W, Hh, view.fs ? fsZoom : null), { narrow, L, R, top, y0, y1, yOf, fOf, inR } = G;
     const vc = i => wcol.v[Math.min(i, 6)], lev = db => Math.max(0, Math.min(1, (db + DBR) / DBR));
     const fData = (px, w = 400) => `${w} ${px}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
     const fLbl = px => `600 ${px}px "Source Sans 3", "Helvetica Neue", Arial, sans-serif`;
@@ -2425,10 +2571,9 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     // panels, titles, grid
     cx.fillStyle = wcol.panel; rr(L.x0, top, L.x1 - L.x0, Hh - top, 10); cx.fill(); rr(R.x0, top, R.x1 - R.x0, Hh - top, 10); cx.fill();
     cx.fillStyle = wcol.muted; cx.font = fLbl(narrow ? 11 : 12); cx.textAlign = "left"; cx.textBaseline = "alphabetic";
-    cx.fillText(narrow ? "ALIKVOTI" : "ALIKVOTI NAKON FILTRA", L.x0 + 2, 15); cx.fillText(`FILTAR /${state.vowel}/`, R.x0 + 2, 15);
+    cx.fillText(narrow ? "ALIKVOTI" : "ALIKVOTI NAKON FILTRA", L.x0 + 2, 15); cx.fillText(`FILTAR ${ptOn() ? "· KARTA" : "/" + state.vowel + "/"}`, R.x0 + 2, 15);
     cx.font = fData(narrow ? 9 : 10); cx.textAlign = "right"; cx.textBaseline = "middle";
-    const ticks = state.axis === "lin" ? [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000] : [100, 200, 300, 500, 1000, 2000, 3000, 4000];
-    for (const f of ticks) {
+    for (const f of waveTicks(G)) {
       const y = yOf(f); cx.fillStyle = wcol.line; cx.fillRect(L.x0, Math.round(y), L.x1 - L.x0, 1); cx.fillRect(R.x0, Math.round(y), R.x1 - R.x0, 1);
       cx.fillStyle = wcol.muted; cx.fillText(f >= 1000 ? fmtNum(f / 1000, f % 1000 ? 1 : 0) + "k" : String(f), L.x0 - 5, y);
     }
@@ -2439,7 +2584,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const xC = f => rx0 + rw * Math.max(0, 1 + 20 * Math.log10(H(f, Fs) / gmax) / 42);
     cx.beginPath(); cx.moveTo(rx0, y1); for (let y = y1; y >= y0; y--) cx.lineTo(xC(fOf(y)), y); cx.lineTo(rx0, y0); cx.closePath(); cx.fillStyle = wcol.fill; cx.fill();
     cx.beginPath(); for (let y = y1; y >= y0; y--) { const x = xC(fOf(y)); if (y === y1) cx.moveTo(x, y); else cx.lineTo(x, y); } cx.strokeStyle = wcol.muted; cx.lineWidth = 1.2; cx.stroke();
-    for (const c of D.cl.filter(c => c.f <= WAVE_FHI && lev(c.db) > 0).sort((a, b) => a.a - b.a)) {
+    for (const c of D.cl.filter(c => inR(c.f) && lev(c.db) > 0).sort((a, b) => a.a - b.a)) {
       const y = yOf(c.f), x = xC(c.f), k = lev(c.db);
       cx.globalAlpha = 0.15 + 0.85 * k; cx.strokeStyle = c.voices > 1 ? wcol.bronze : wcol.ink; cx.lineWidth = 0.6 + 1.4 * k;
       cx.beginPath(); cx.moveTo(rx0, y); cx.lineTo(x, y); cx.stroke();
@@ -2447,7 +2592,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     }
     cx.globalAlpha = 1; cx.textAlign = "right";
     Fs.forEach((F, k) => {
-      if (F > WAVE_FHI) return;
+      if (!inR(F)) return;
       const y = yOf(F), x = xC(F);
       cx.globalAlpha = k < 3 ? 1 : 0.6; cx.strokeStyle = wcol.muted; cx.lineWidth = 1; cx.setLineDash([2, 3]);
       cx.beginPath(); cx.moveTo(x + 3, y); cx.lineTo(R.x1 - (narrow ? 36 : 64), y); cx.stroke(); cx.setLineDash([]);
@@ -2458,13 +2603,13 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     cx.globalAlpha = 1;
     // left: the strongest rings behind, then every partial as a wave
     const wx0 = L.x0 + G.labelW, wx1 = L.x1 - 6, ww = wx1 - wx0;
-    D.rings.filter(c => c.rel > (song ? state.thr : -40) && c.f <= WAVE_FHI).slice(0, 3).forEach((c, k) => { cx.fillStyle = wcol.bronzeSoft; cx.globalAlpha = k === 0 ? 1 : 0.6; cx.fillRect(wx0 - 4, yOf(c.f) - 7, ww + 8, 14); });
+    D.rings.filter(c => c.rel > (song ? state.thr : -40) && inR(c.f)).slice(0, 3).forEach((c, k) => { cx.fillStyle = wcol.bronzeSoft; cx.globalAlpha = k === 0 ? 1 : 0.6; cx.fillRect(wx0 - 4, yOf(c.f) - 7, ww + 8, 14); });
     cx.globalAlpha = 1;
     // room for each wave: half the gap to the nearest visible neighbour, so crowded regions stay readable
-    const vis = D.groups.filter(g => g.first <= WAVE_FHI && Math.max(...g.m.map(q => lev(q.db))) > 0.12);
+    const vis = D.groups.filter(g => inR(g.first) && Math.max(...g.m.map(q => lev(q.db))) > 0.12);
     for (const g of D.groups) g.room = 1.2;
     vis.forEach((g, i) => { const y = yOf(g.first), up = i + 1 < vis.length ? y - yOf(vis[i + 1].first) : 99, dn = i > 0 ? yOf(vis[i - 1].first) - y : 99; g.room = Math.max(1.2, 0.48 * Math.min(up, dn)); });
-    for (const q of D.parts.filter(q => q.f <= WAVE_FHI && lev(q.db) > 0).sort((a, b) => a.a - b.a)) {
+    for (const q of D.parts.filter(q => inR(q.f) && lev(q.db) > 0).sort((a, b) => a.a - b.a)) {
       const g = q.g, t0 = lev(q.db);
       let k = 1;
       if (t && g.voices > 1 && g.spread > 0.05) {
@@ -2482,8 +2627,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     cx.globalAlpha = 1;
     // names: sung notes in their voice colours first, then marked tones, then the overtones loudest first
     // (bronze when voices share them); two narrow columns, and what does not fit gets a tick, so it can still be tapped
-    const vn = voiceNotes(), labels = [], shownCl = D.cl.filter(c => c.f <= WAVE_FHI && c.f >= WAVE_FLO && lev(c.db) > 0);
-    D.f0s.forEach((f, i) => { if (D.active[i] && f <= WAVE_FHI) labels.push({ y: yOf(f), text: noteName(vn[i] + state.trans), color: vc(i), pri: 3, big: true, c: shownCl.find(c => Math.abs(1200 * Math.log2(c.first / f)) <= TOL) }); });
+    const vn = voiceNotes(), labels = [], shownCl = D.cl.filter(c => inR(c.f) && c.f >= WAVE_FLO && lev(c.db) > 0);
+    D.f0s.forEach((f, i) => { if (D.active[i] && inR(f)) labels.push({ y: yOf(f), text: noteName(vn[i] + state.trans), color: vc(i), pri: 3, big: true, c: shownCl.find(c => Math.abs(1200 * Math.log2(c.first / f)) <= TOL) }); });
     for (const c of shownCl) {
       if (c.sung) continue;
       const vs = [...new Set(c.m.map(q => q.v))];
@@ -2554,23 +2699,26 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   {
     const wv = $("songWave");
     wv.style.touchAction = "manipulation"; wv.style.cursor = "pointer";
-    wv.addEventListener("pointerdown", e => {
-      const r = wv.getBoundingClientRect(), y = e.clientY - r.top;
+    wv.addEventListener("pointerdown", e => { const r = wv.getBoundingClientRect(); tapWave(wv, true, e.clientX - r.left, e.clientY - r.top); });
+    const sw = $("spWave");
+    sw.addEventListener("pointerdown", e => { const r = sw.getBoundingClientRect(); tapWave(sw, false, e.clientX - r.left, e.clientY - r.top); });
+  }
+  // A tap on a wave picture. Pjesma: the nearest overtone is marked for the whole song. Spektar: in the name column
+  // a name wins, elsewhere the nearest partial by height; it sounds louder (tapCluster).
+  function tapWave(cv, song, x, y) {
+    if (song) {
       let best = null, bd = Infinity;
       for (const h of waveHits) { if (h.sung) continue; const d = Math.abs(h.y - y); if (d < bd) { bd = d; best = h; } }
       if (best && bd <= 12) toggleRingMark(best.midi);
-    });
-    // Spektar: in the name column a name wins; elsewhere the nearest partial by height
-    const sw = $("spWave");
-    sw.addEventListener("pointerdown", e => {
-      if (!spHits.length) return;
-      const r = sw.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, G = waveGeom(sw.clientWidth, sw.clientHeight);
-      if (y < G.y0 - 12 || y > G.y1 + 12) return;
-      let best = null, bd = Infinity;
-      if (x < G.L.x0 + G.labelW) for (const h of spHits) { if (!h.label) continue; const d = Math.abs(h.y - y); if (d < bd && d <= 9) { bd = d; best = h; } }
-      if (!best) for (const h of spHits) { const d = Math.abs(h.y - y); if (d < bd) { bd = d; best = h; } }
-      if (best && bd <= 14) tapCluster(best.c);
-    });
+      return;
+    }
+    if (!spHits.length) return;
+    const G = waveGeom(cv.clientWidth, cv.clientHeight);
+    if (y < G.y0 - 12 || y > G.y1 + 12) return;
+    let best = null, bd = Infinity;
+    if (x < G.L.x0 + G.labelW) for (const h of spHits) { if (!h.label) continue; const d = Math.abs(h.y - y); if (d < bd && d <= 9) { bd = d; best = h; } }
+    if (!best) for (const h of spHits) { const d = Math.abs(h.y - y); if (d < bd) { bd = d; best = h; } }
+    if (best && bd <= 14) tapCluster(best.c);
   }
 
   // ---------- Spektar tab (from the Klapski spektar artifact): the current chord's overtones, score and numbers ----------
@@ -2825,7 +2973,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     t.appendChild(body);
     $("spUnpin").hidden = !p;
   }
-  $("spPin").addEventListener("click", () => { if (spCurStats) { state.pin = { label: `${chordText(curChord())} /${state.vowel}/`, v: spCurStats }; renderSpStats(cur.an); save(); } });
+  $("spPin").addEventListener("click", () => { if (spCurStats) { state.pin = { label: `${chordText(curChord())} ${vowelTag()}`, v: spCurStats }; renderSpStats(cur.an); save(); } });
   $("spUnpin").addEventListener("click", () => { state.pin = null; renderSpStats(cur.an); save(); });
   function renderSpFormants(Fs) {
     const t = $("spFtab"); t.innerHTML = "";
@@ -2840,7 +2988,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   function renderSpektar() {
     if (state.tab !== "spektar" || !cur) return;
     const { an, Fs, f0s } = cur;
-    setPressed("spVowels", state.vowel); setPressed("spSet", state.set); setPressed("spTun", state.tuning); setPressed("spAxis", state.axis);
+    setPressed("spVowels", ptOn() ? "" : state.vowel); setPressed("spSet", state.set);
+    $("spChartBtn").setAttribute("aria-pressed", String(!!state.vchart)); $("spChart").hidden = !state.vchart; renderChart(); setPressed("spTun", state.tuning); setPressed("spAxis", state.axis);
     $("spA4Quick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === state.a4)));
     if (document.activeElement !== $("spA4")) $("spA4").value = state.a4;
     if (document.activeElement !== $("spChord")) { $("spChord").value = state.chord; $("spChordErr").textContent = ""; }
@@ -2853,7 +3002,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     renderSpStats(an); renderSpFormants(Fs);
     waveCache = null; if (!waveRaf) drawWave(0);
     const r = an.rings[0];
-    $("spWave").setAttribute("aria-label", `Alikvoti akorda ${chordText(curChord())} na /${state.vowel}/ kao valovi, desno filtar samoglasnika.` + (r ? ` Najjače zvoni ${noteName(nearest(r.f, state.a4).midi)}.` : ""));
+    $("spWave").setAttribute("aria-label", `Alikvoti akorda ${chordText(curChord())} na ${vowelTag()} kao valovi, desno filtar samoglasnika.` + (r ? ` Najjače zvoni ${noteName(nearest(r.f, state.a4).midi)}.` : ""));
   }
   // controls
   $("spPlay").addEventListener("click", spPlayPress);
@@ -2862,8 +3011,235 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   for (const v of VOWELS) {
     const b = el("button", { "data-v": v, "aria-pressed": String(v === state.vowel), "aria-label": `samoglasnik ${v}`, text: v });
     // while a song plays here the vowel is tried on every chord from the next one on (also where the song has its own)
-    onPress(b, () => { if (seq) tryVowel = v; state.vowel = v; update(); });
+    onPress(b, () => chooseSpVowel(v));
     $("spVowels").appendChild(b);
+  }
+  // ---- the vowel chart: the five vowels on a trapezoid (front left, back right, close on top, open below),
+  // placed by their own F1/F2; the point is dragged between them and the sound and picture follow at once ----
+  const vowelTag = () => (ptOn() ? "karta" : `/${state.vowel}/`);
+  function chooseSpVowel(v) { if (seq) tryVowel = v; state.vpt = null; state.vowel = v; update(); }
+  {
+    const cb = el("button", { id: "spChartBtn", class: "sp-chart-btn", "aria-label": "Karta samoglasnika", "aria-pressed": String(!!state.vchart) });
+    cb.innerHTML = '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="M2 2H22L17 16H8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="8" r="2.6" fill="currentColor"/></svg>';
+    cb.addEventListener("click", () => { state.vchart = !state.vchart; cb.setAttribute("aria-pressed", String(state.vchart)); $("spChart").hidden = !state.vchart; renderChart(); save(); });
+    $("spVowels").appendChild(cb);
+  }
+  const CH_F2 = [2800, 600], CH_F1 = [220, 1000];   // the chart's range: F2 high (front) on the left, F1 low (close) on top
+  function chartGeom() {
+    const svg = $("spChartSvg"), W = svg.clientWidth || 300, Hh = svg.clientHeight || 150, L = 34, R = 10, T = 8, B = 18;
+    return {
+      W, Hh, L, R, T, B,
+      x: f2 => L + Math.log(CH_F2[0] / f2) / Math.log(CH_F2[0] / CH_F2[1]) * (W - L - R),
+      y: f1 => T + Math.log(f1 / CH_F1[0]) / Math.log(CH_F1[1] / CH_F1[0]) * (Hh - T - B),
+      f2Of: px => CH_F2[0] / Math.pow(CH_F2[0] / CH_F2[1], (px - L) / (W - L - R)),
+      f1Of: py => CH_F1[0] * Math.pow(CH_F1[1] / CH_F1[0], (py - T) / (Hh - T - B))
+    };
+  }
+  // where the point is, in words: on a vowel, near one, or between the two nearest
+  function chartWhere(f1, f2) {
+    const ds = VOWELS.map(v => { const b = baseF(v); return { v, d: Math.hypot(Math.log2(f1 / b[0]), Math.log2(f2 / b[1])) }; }).sort((a, b) => a.d - b.d);
+    if (!ptOn()) return `/${state.vowel}/`;
+    return ds[0].d < 0.12 ? `blizu ${ds[0].v}` : `između ${ds[0].v} i ${ds[1].v}`;
+  }
+  function renderChart() {
+    if ($("spChart").hidden) return;
+    const svg = $("spChartSvg"), G = chartGeom();
+    svg.innerHTML = ""; svg.setAttribute("viewBox", `0 0 ${G.W} ${G.Hh}`);
+    for (const f of [2500, 2000, 1500, 1000, 700]) {
+      svg.appendChild(sv("line", { x1: G.x(f), x2: G.x(f), y1: G.T, y2: G.Hh - G.B, stroke: "var(--line)", "stroke-dasharray": "2 3" }));
+      svg.appendChild(sv("text", { x: G.x(f), y: G.Hh - 5, "text-anchor": "middle" }, f >= 1000 ? fmtNum(f / 1000, f % 1000 ? 1 : 0) + "k" : String(f)));
+    }
+    for (const f of [300, 400, 500, 700, 900]) {
+      svg.appendChild(sv("line", { x1: G.L, x2: G.W - G.R, y1: G.y(f), y2: G.y(f), stroke: "var(--line)", "stroke-dasharray": "2 3" }));
+      svg.appendChild(sv("text", { x: G.L - 4, y: G.y(f) + 3, "text-anchor": "end" }, String(f)));
+    }
+    svg.appendChild(sv("text", { x: 2, y: G.T + 8 }, "F1"));
+    svg.appendChild(sv("text", { x: 2, y: G.Hh - 5 }, "F2"));
+    const b = Object.fromEntries(VOWELS.map(v => [v, baseF(v)]));
+    const top = Math.min(...VOWELS.map(v => b[v][0])) * 0.88, bot = b.a[0] * 1.16;
+    const trap = [[b.i[1] * 1.12, top], [b.u[1] * 0.85, top], [b.a[1] * 0.76, bot], [b.a[1] * 1.32, bot]];
+    svg.appendChild(sv("polygon", { points: trap.map(([f2, f1]) => `${G.x(f2).toFixed(1)},${G.y(f1).toFixed(1)}`).join(" "), fill: "var(--band)", stroke: "var(--muted)", "stroke-width": "1.2", "stroke-linejoin": "round" }));
+    for (const v of VOWELS) {
+      const on = !ptOn() && v === state.vowel, X = G.x(b[v][1]), Y = G.y(b[v][0]);
+      svg.appendChild(sv("circle", { cx: X, cy: Y, r: 11, fill: on ? "var(--accent)" : "var(--bg)", stroke: on ? "var(--accent)" : "var(--line)", "stroke-width": "1.5" }));
+      svg.appendChild(sv("text", { class: "vl", x: X, y: Y + 5, "text-anchor": "middle", style: on ? "fill:var(--accent-ink)" : "" }, v));
+    }
+    const [p1, p2] = ptOn() ? [state.vpt.f1, state.vpt.f2] : [b[state.vowel][0], b[state.vowel][1]];
+    if (ptOn()) {
+      svg.appendChild(sv("circle", { cx: G.x(p2), cy: G.y(p1), r: 9, fill: "none", stroke: "var(--accent)", "stroke-width": "3" }));
+      svg.appendChild(sv("circle", { cx: G.x(p2), cy: G.y(p1), r: 3, fill: "var(--accent)" }));
+    }
+    const Fs = cur ? cur.Fs : vowelFs(state.vowel);
+    $("spChartTxt").textContent = `F1 ${Math.round(Fs[0])} · F2 ${Math.round(Fs[1])} · F3 ${Math.round(Fs[2])} Hz · ${chartWhere(p1, p2)}`;
+  }
+  // While the point moves: only the analysis, the picture and the sound's timbre change (no rebuild, no gap);
+  // the rest of the tab follows when the finger lifts.
+  function liveRetune() {
+    if (!cur) return;
+    const Fs = vowelFs(state.vowel), { f0s, active } = cur;
+    cur = { an: analyze(f0s, Fs, active), f0s, Fs, active };
+    waveCache = null; if (!waveRaf) drawWave(0);
+    renderChart(); retimbre(Fs);
+  }
+  // Gives every sounding voice the new vowel filter in place (a running oscillator can take a new waveform)
+  // and evens out the loudness, so dragging on the chart is heard as one continuous sound.
+  function retimbre(Fs) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    for (const lv of [live, ...seqVs]) {
+      if (!lv || !lv.voiceOscs || (lv.stoppedAt !== undefined && lv.stoppedAt <= t)) continue;
+      let total = 0;
+      lv.voiceOscs.forEach((osc, v) => { if (!osc) return; const w = voiceWave(lv.f0s[v], Fs); osc.setPeriodicWave(w.wave); total += w.norm * levelLin(v); });
+      const level = total > 0 ? 0.32 / total : 0;
+      if (lv.stoppedAt === undefined && t > lv.t0 + 0.12) { lv.out.gain.setTargetAtTime(level, t, 0.03); lv.level = level; }
+    }
+  }
+  {
+    const svg = $("spChartSvg");
+    let drag = null, raf = 0;
+    const at = e => { const r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const nearVowel = (px, py) => {
+      const G = chartGeom(); let best = null, bd = 16;
+      for (const v of VOWELS) { const b = baseF(v), d = Math.hypot(G.x(b[1]) - px, G.y(b[0]) - py); if (d < bd) { bd = d; best = v; } }
+      return best;
+    };
+    const setPt = (px, py) => {
+      const G = chartGeom();
+      state.vpt = { f1: Math.max(200, Math.min(1050, G.f1Of(py))), f2: Math.max(550, Math.min(3000, G.f2Of(px))) };
+      if (!playing && !seq) setPlaying(true);   // like a tap on a partial: moving the point sounds the chord
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; liveRetune(); });
+    };
+    svg.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      e.preventDefault();
+      try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      const [px, py] = at(e), v = nearVowel(px, py);
+      drag = { id: e.pointerId, x0: px, y0: py, v, moved: !v };
+      if (!v) setPt(px, py);
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const [px, py] = at(e);
+      if (!drag.moved && Math.hypot(px - drag.x0, py - drag.y0) < 6) return;
+      drag.moved = true; setPt(px, py);
+    });
+    const end = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag; drag = null; cancelAnimationFrame(raf); raf = 0;
+      if (!d.moved && d.v) { chooseSpVowel(d.v); return; }   // a tap on a letter goes back to that vowel
+      update({ keepVoices: true, liveTimbre: true });
+    };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+    try { new ResizeObserver(() => renderChart()).observe(svg); } catch (e) { /* older browsers */ }
+  }
+
+  // ---- the picture over the whole screen: only the waves and a thin bar; two fingers zoom the pitch range ----
+  let fsOn = false, fsZoom = null;   // fsZoom = [lo, hi] in axis units (see axisU), null = the whole range
+  const fsSongMode = () => { const sg = currentSong(); return !!seq || (state.tab === "pjesma" && !!sg && sg.chords.some(e => !e.rest)); };
+  function renderFs() {
+    if (!fsOn) return;
+    const on = playing || !!seq, songMode = fsSongMode(), sg = currentSong();
+    $("fsPlay").setAttribute("aria-pressed", String(on)); $("fsPlay").textContent = on ? "■" : "▶";
+    $("fsPlay").setAttribute("aria-label", on ? "Zaustavi" : songMode ? "Sviraj pjesmu u tempu" : "Sviraj akord");
+    $("fsLoop").hidden = !songMode; $("fsLoop").setAttribute("aria-pressed", String(seqLoop));
+    const nm = knownName(notes), chord = nm ? chordLabel(nm) : chordText(curChord());
+    const box = $("fsTitle"); box.innerHTML = "";
+    if (songMode && sg) box.append(document.createTextNode(`${state.songPos + 1}. ${chord} ${ptOn() ? "· karta" : "/" + state.vowel + "/"}`), el("small", { text: sg.title }));
+    else box.append(document.createTextNode(`${chord} ${vowelTag()}`), el("small", { text: chordText(curChord()) }));
+    $("fsReset").hidden = !fsZoom;
+  }
+  function openFs() {
+    fsOn = true; fsZoom = null;
+    $("fsView").hidden = false; document.body.style.overflow = "hidden"; keepAwake();
+    try { const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); } catch (e) { /* not offered (iPhone) */ }
+    if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = 0; }
+    renderFs(); waveCache = null; drawWave(0); waveTick();
+  }
+  function closeFs() {
+    if (!fsOn) return;
+    fsOn = false; $("fsView").hidden = true;
+    if ($("playUi").hidden) { document.body.style.overflow = ""; try { wake && wake.release(); } catch (e) { /* ignore */ } wake = null; }
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) { /* ignore */ }
+    if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = 0; }
+    waveCache = null; drawWave(0); waveTick();
+  }
+  document.querySelectorAll("[data-fs]").forEach(b => b.addEventListener("click", openFs));
+  $("fsClose").addEventListener("click", closeFs);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && fsOn) closeFs(); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && fsOn) closeFs(); });
+  $("fsPlay").addEventListener("click", () => {
+    if (seq || playing) { seqStop(); if (playing) setPlaying(false); }
+    else if (fsSongMode()) seqStart(state.songPos);
+    else setPlaying(true);
+    renderFs();
+  });
+  $("fsLoop").addEventListener("click", () => { seqLoop = !seqLoop; renderSongBar(); markPlayUi(); renderFs(); });
+  function setFsZoom(z) {
+    const [a, b] = fullU();
+    if (z) {
+      const minSpan = state.axis === "lin" ? 150 : Math.log(2) * 0.4;   // zoomed in at most to 150 Hz or 0.4 octave
+      let [lo, hi] = z, span = Math.max(minSpan, Math.min(b - a, hi - lo)), mid = (lo + hi) / 2;
+      lo = mid - span / 2; hi = mid + span / 2;
+      if (lo < a) { hi += a - lo; lo = a; } if (hi > b) { lo -= hi - b; hi = b; }
+      z = span >= (b - a) * 0.999 ? null : [Math.max(a, lo), Math.min(b, hi)];
+    }
+    fsZoom = z; $("fsReset").hidden = !fsZoom;
+    if (!waveRaf) drawWave(0);
+  }
+  $("fsReset").addEventListener("click", () => setFsZoom(null));
+  {
+    const cv = $("fsWave"), ptrs = new Map();
+    let gest = null, lastTap = 0;
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const geom = () => waveGeom(cv.clientWidth, cv.clientHeight, fsZoom);
+    const range = () => fsZoom || fullU();
+    // the axis value under a height y, for the range shown when the gesture began
+    const uAt = (y, G, rg) => rg[0] + (G.y1 - y) / (G.y1 - G.y0) * (rg[1] - rg[0]);
+    function pinchStart() {
+      const [p, q] = [...ptrs.values()], G = geom(), rg = range();
+      gest = { kind: "pinch", d0: Math.max(24, Math.hypot(p.x - q.x, p.y - q.y)), uc: uAt((p.y + q.y) / 2, G, rg), span0: rg[1] - rg[0], G };
+    }
+    cv.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      ptrs.set(e.pointerId, pos(e));
+      if (ptrs.size === 2) pinchStart();
+      else if (ptrs.size === 1) { const p = pos(e); gest = { kind: "tap", x0: p.x, y0: p.y, rg: range(), G: geom() }; }
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!ptrs.has(e.pointerId)) return;
+      const p = pos(e); ptrs.set(e.pointerId, p);
+      if (!gest) return;
+      if (gest.kind === "pinch" && ptrs.size >= 2) {
+        const [a, b] = [...ptrs.values()], G = gest.G, d = Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)), cy = (a.y + b.y) / 2;
+        const span = gest.span0 * gest.d0 / d, lo = gest.uc - (G.y1 - cy) / (G.y1 - G.y0) * span;
+        setFsZoom([lo, lo + span]);
+      } else if (gest.kind !== "pinch") {
+        if (gest.kind === "tap" && Math.hypot(p.x - gest.x0, p.y - gest.y0) < 8) return;
+        if (!fsZoom && gest.kind === "tap") { gest = null; return; }   // nothing to pan over the whole range
+        gest.kind = "pan";
+        const G = gest.G, du = (p.y - gest.y0) / (G.y1 - G.y0) * (gest.rg[1] - gest.rg[0]);
+        setFsZoom([gest.rg[0] + du, gest.rg[1] + du]);
+      }
+    });
+    const up = e => {
+      if (!ptrs.has(e.pointerId)) return;
+      const p = pos(e); ptrs.delete(e.pointerId);
+      if (gest && gest.kind === "tap" && ptrs.size === 0) {
+        const now = performance.now();
+        if (now - lastTap < 320 && fsZoom) { setFsZoom(null); lastTap = 0; }
+        else { lastTap = now; tapWave(cv, state.tab === "pjesma", p.x, p.y); }
+      }
+      if (ptrs.size === 0) gest = null;
+      else if (gest && gest.kind === "pinch") gest = null;   // one finger left after a pinch: nothing until it lifts
+    };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", e => {
+      e.preventDefault();
+      const G = geom(), rg = range(), uc = uAt(e.clientY - cv.getBoundingClientRect().top, G, rg), k = Math.exp(e.deltaY * 0.002);
+      setFsZoom([uc - (uc - rg[0]) * k, uc + (rg[1] - uc) * k]);
+    }, { passive: false });
+    try { new ResizeObserver(() => { if (fsOn && !waveRaf) drawWave(0); }).observe(cv); } catch (e) { /* older browsers */ }
   }
   $("spDown").addEventListener("click", () => { seqStop(); shiftKey(-1); });
   $("spUp").addEventListener("click", () => { seqStop(); shiftKey(1); });
@@ -2901,7 +3277,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const nV = notes.length;
     const active = activeList();
     const f0s = tuned(voiceFreqs(voiceNotes(), state.trans, state.tuning, state.a4));
-    const Fs = formants(state.set, state.vowel, state.shift);
+    const Fs = vowelFs(state.vowel);
     const an = analyze(f0s, Fs, active);
     cur = { an, f0s, Fs, active };
     if (!soft && !opts.keepVoices) { renderVoices(f0s); markPresets(); }
@@ -2927,7 +3303,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     if (opts.thr && playing) for (const k of now) if (!prevShown.has(k)) pulse(k, 1500);
     prevShown = now;
     if (soft) applyBoosts();
-    else if (playing) schedulePlay();
+    else if (playing) { if (opts.liveTimbre) retimbre(Fs); else schedulePlay(); }
+    renderFs();
   }
 
   // ---------- tabs ----------
@@ -2974,7 +3351,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     btn.addEventListener("contextmenu", e => e.preventDefault());
   }
   for (const v of [...VOWELS].reverse()) { // i on top, u at the bottom
-    const b = el("button", { "data-v": v, "aria-pressed": "false", "aria-label": `samoglasnik ${v}`, text: v });
+    // under the letter: the strongest ring the current chord would give on this vowel (markVowelRings)
+    const b = el("button", { "data-v": v, "aria-pressed": "false", "aria-label": `samoglasnik ${v}` }, [el("span", { class: "v", text: v }), el("small", { class: "vr" })]);
     padPress(b, () => { state.vowel = v; update(); });
     $("puVowels").appendChild(b);
   }
@@ -2984,6 +3362,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   function openPlay() {
     $("playUi").hidden = false; document.body.style.overflow = "hidden"; keepAwake();
     audioCtx();   // unlock sound on this tap: phones may refuse to start it from a pad's first touch
+    markPresets();   // the pads' ring bars are worked out only while play mode is open
     markPlayUi();
   }
   function closePlay() {
@@ -3042,11 +3421,24 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     $("puPlay").setAttribute("aria-pressed", String(on)); $("puPlay").textContent = on ? "■" : "▶";
     $("puSong").hidden = !sg; $("puSongBar").hidden = !sg;
     if (sg) { $("puSongTitle").textContent = sg.title; $("puTempo").textContent = `♩ ${sg.tempo}`; $("puLoop").setAttribute("aria-pressed", String(seqLoop)); }
+    markVowelRings();
+  }
+  // Each play-mode vowel button shows what the current chord would ring on that vowel, so the vowel to switch to
+  // can be read off before singing it. Only while play mode is open; the analyses are cached per chord and vowel.
+  function markVowelRings() {
+    if ($("playUi").hidden || !okVoicing(state.chord)) return;
+    $("puVowels").querySelectorAll("button").forEach(b => {
+      const r = ringInfo({ voicing: state.chord }, b.dataset.v);
+      b.querySelector(".vr").textContent = r ? `${r.name} ${fmtRel(r.rel, 0)}` : "·";
+      b.setAttribute("aria-label", `samoglasnik ${b.dataset.v}${r ? `, zvono ${r.name} ${fmtRel(r.rel, 0)} dB` : ", bez zvona"}`);
+    });
   }
   function renderPlayStatus(shown) {
     const box = $("puStatus"); box.innerHTML = "";
     const nm = knownName(notes);
-    box.appendChild(el("span", { class: "chord", text: nm ? chordLabel(nm) : "akord" }));
+    // the chord's other name in grey beside it: its degree under letter names, its letters under degrees
+    const main = nm ? chordLabel(nm) : "akord", alt = nm ? (state.names === "deg" ? transName(nm, state.trans) : romanOf(nm)) : "";
+    box.appendChild(el("span", { class: "chord" }, [document.createTextNode(main), ...(alt && alt !== main ? [el("small", { text: alt })] : [])]));
     box.appendChild(el("span", { class: "notes-now", text: $("transChord").textContent + ` · /${state.vowel}/` }));
     shown.slice(0, 3).forEach((c, k) => {
       const nn = nearest(c.f, state.a4);
@@ -3064,20 +3456,17 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const out = ctx.createGain(); out.gain.setValueAtTime(0, when);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6;
     out.connect(comp); comp.connect(ctx.destination);
-    let total = 0; const oscs = [], voiceGains = [], ringGains = new Map(), fg = fundGain();
+    let total = 0; const oscs = [], voiceGains = [], voiceOscs = [], ringGains = new Map();
     f0s.forEach((f0, v) => {
       if (!active[v]) return;
-      const N = Math.floor(Math.min(FMAX, ctx.sampleRate / 2 - 100) / f0);
-      const real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
-      let sum = 0;
-      for (let n = 1; n <= N; n++) { const a = H(n * f0, Fs) / n * (n === 1 ? fg : 1); imag[n] = a; sum += a * a; }
-      total += Math.sqrt(sum) * levelLin(v);
+      const w = voiceWave(f0, Fs);
+      total += w.norm * levelLin(v);
       const osc = ctx.createOscillator();
-      osc.setPeriodicWave(ctx.createPeriodicWave(real, imag, { disableNormalization: true }));
+      osc.setPeriodicWave(w.wave);
       osc.frequency.value = f0;
       const g = ctx.createGain(); g.gain.value = levelLin(v) * (boosted.has(`s${v}`) ? BOOST_VOICE : 1);
       osc.connect(g); g.connect(out); osc.start(when);
-      oscs.push(osc); voiceGains[v] = g;
+      oscs.push(osc); voiceGains[v] = g; voiceOscs[v] = osc;
     });
     cands.forEach(c => {
       const key = ringKey(c);
@@ -3089,7 +3478,17 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     });
     const level = total > 0 ? 0.32 / total : 0;
     out.gain.linearRampToValueAtTime(level, when + 0.12);
-    return { out, comp, oscs, level, t0: when, voiceGains, ringGains };
+    return { out, comp, oscs, level, t0: when, voiceGains, voiceOscs, ringGains, f0s, active };
+  }
+  // One voice's tone: partials 1/n through the vowel filter, the fundamental scaled by the Spektar slider.
+  // norm is its loudness with the fundamental at full strength: the chord is levelled by that, so lowering or
+  // raising the fundamentals changes only them, never how loud the overtones sound.
+  function voiceWave(f0, Fs) {
+    const fg = fundGain(), N = Math.floor(Math.min(FMAX, ctx.sampleRate / 2 - 100) / f0);
+    const real = new Float32Array(N + 1), imag = new Float32Array(N + 1);
+    let sum = 0;
+    for (let n = 1; n <= N; n++) { const a = H(n * f0, Fs) / n; imag[n] = a * (n === 1 ? fg : 1); sum += a * a; }
+    return { wave: ctx.createPeriodicWave(real, imag, { disableNormalization: true }), norm: Math.sqrt(sum) };
   }
   function applyBoosts() {
     if (!ctx) return;
@@ -3135,11 +3534,39 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     v.oscs.forEach(o => o.stop(when + 0.15));
     setTimeout(() => { try { v.comp.disconnect(); } catch (e) {} }, 400);
   }
+  // Sound on phones. iPhone mutes web sound while the silent switch is on, unless the page says it plays media
+  // (navigator.audioSession, Safari 16.4+); older iPhones get the same from one silent <audio> played on a tap.
+  // After a call, Siri or the lock screen iOS leaves the sound "interrupted", not "suspended": every tap and every
+  // return to the page resumes it. The first tap anywhere unlocks sound, so the first chord is never lost.
+  let silentEl = null, unlocked = false;
   function audioCtx() {
-    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
-    if (ctx.state === "suspended") ctx.resume();
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* not offered */ }
+      ctx = new AC();
+    }
+    if (ctx.state !== "running" && ctx.state !== "closed") { const r = ctx.resume(); if (r && r.catch) r.catch(() => {}); }
     return ctx;
   }
+  function unlockAudio() {
+    const c = audioCtx(); if (!c) return;
+    if (unlocked) return;
+    unlocked = true;
+    try {   // a one-sample silent buffer, started inside the tap: older iOS opens the sound only this way
+      const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource();
+      src.buffer = b; src.connect(c.destination); src.start(0);
+    } catch (e) { /* ignore */ }
+    if (!navigator.audioSession && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && "ontouchend" in document) {
+      try {   // older iPhones: media playback puts the page in the "playback" category, past the silent switch
+        silentEl = document.createElement("audio");
+        silentEl.setAttribute("playsinline", ""); silentEl.setAttribute("x-webkit-airplay", "deny"); silentEl.preload = "auto";
+        silentEl.src = "data:audio/wav;base64,UklGRpYDAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YXIDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+        const r = silentEl.play(); if (r && r.catch) r.catch(() => {});
+      } catch (e) { /* ignore */ }
+    }
+  }
+  for (const t of ["touchend", "pointerup", "click", "keydown"]) document.addEventListener(t, () => { if (!ctx || ctx.state !== "running" || !unlocked) unlockAudio(); }, { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ctx && ctx.state !== "running" && (playing || seq)) audioCtx(); });
   function startPlay() {
     if (!audioCtx()) { $("playTxt").textContent = "Preglednik ne podržava zvuk"; return; }
     const now = ctx.currentTime;
@@ -3154,7 +3581,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     $("playIcon").textContent = playing ? "■" : "▶";
     $("playTxt").textContent = playing ? "Zaustavi" : "Sviraj akord";
     if (playing) startPlay(); else if (ctx) { stopLive(live, ctx.currentTime); live = null; }
-    markPlayUi(); renderSongBar(); markSpPlay(); waveTick();
+    markPlayUi(); renderSongBar(); markSpPlay(); renderFs(); waveTick();
   }
   $("play").addEventListener("click", () => setPlaying(!playing));
 
@@ -3166,7 +3593,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
 
   if (TEST) window.KZ_TEST = {
     state, update, $, selectEvent, lastScoreAbc: () => lastScoreAbcText, waveHits: () => waveHits, ringMarks: () => [...ringMarks], ringOn, toggleRingMark, seqLoop: () => seqLoop, waveCacheF0: () => (waveCache ? waveCache.f0s.join(",") : ""), waveData, waveAnimating: () => !!waveRaf, gainAt, lastSongAbc: () => lastAbc, createSequencer, seqRunning, seqStart, seqStop, stepSong, showTab, songHits: () => songHitList, songLines: () => songTuneLines, songAbc, analyzeEvent, ringLine, settingsKey, abcNote, loadSaved, normEvent, normSong, eventTimes, ticksToSec, nextSung, noteValues, barSplit,
-    boosted: () => [...boosted], spScoreAbc: () => spScoreAbc, spHits: () => spHits, tryVowel: () => tryVowel, cur: () => cur, chordText, curChord, parseChord, noteName, fundGain, centsOf,
+    boosted: () => [...boosted], openFs, closeFs, fsZoom: () => fsZoom, setFsZoom, fsOn: () => fsOn, liveRetune, pointFs, ptOn, waveGeom, retimbre, spScoreAbc: () => spScoreAbc, spHits: () => spHits, tryVowel: () => tryVowel, cur: () => cur, chordText, curChord, parseChord, noteName, fundGain, centsOf,
     get playing() { return playing; },
     get lastShown() { return lastShown; }
   };
