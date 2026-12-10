@@ -141,6 +141,13 @@ button { font: inherit; cursor: pointer; }
   background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 12px; font-size: 1rem;
 }
 .play[aria-pressed="true"] { background: var(--bronze); }
+/* Analiza: play stays in view while the page scrolls; the bar sticks inside #tab-analiza (a grid, so it spans both columns) */
+.play-bar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 14px; min-width: 0;
+  background: var(--bg); border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top, 0px) + 8px) 0 8px; }
+.play-bar .play { flex: 0 0 auto; min-height: 46px; padding: 10px 20px; touch-action: manipulation; }
+.bar-chord { min-width: 0; display: grid; line-height: 1.2; }
+.bar-chord b { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: var(--bronze); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-chord span { font-family: var(--font-data); font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hint { font-size: 0.82rem; color: var(--muted); margin: 0; }
 .trans-out { display: flex; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
 
@@ -538,6 +545,10 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   </nav>
 
   <div class="top" id="tab-analiza" role="tabpanel" aria-labelledby="tabbtn-analiza">
+    <div class="play-bar" id="playBar">
+      <button class="play" id="play" aria-pressed="false"><span id="playIcon">▶</span><span id="playTxt">Sviraj akord</span></button>
+      <div class="bar-chord" id="barChord"></div>
+    </div>
     <aside class="panel" aria-label="Postavke">
       <div class="field">
         <label class="label" for="chord">Akord, od basa prema gore</label>
@@ -560,7 +571,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
         </div>
         <span class="label" id="presetsTitle">Harmonizacije tona 1. tenora u <span id="presetsKey">As-duru</span></span>
         <div class="presets" id="presets"></div>
-        <p class="hint">Transpozicija ostaje kakva jest, pa se stupnjevi mogu prolaziti i u drugom tonalitetu.</p>
+        <p class="hint">Dodir na akord ga odmah svira. Transpozicija ostaje kakva jest, pa se stupnjevi mogu prolaziti i u drugom tonalitetu.</p>
       </div>
 
       <div class="field">
@@ -578,8 +589,6 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
         <span class="label">Glasovi: dodir uključi ili isključi glas, klizač mijenja glasnoću</span>
         <div class="voices" id="voices"></div>
       </div>
-
-      <button class="play" id="play" aria-pressed="false"><span id="playIcon">▶</span><span id="playTxt">Sviraj akord</span></button>
 
       <div class="field">
         <span class="label" id="tunLab">Ugađanje</span>
@@ -1456,7 +1465,10 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
           const choose = c.songIndex === undefined ? () => chooseChord(c.voicing)
             : mode === "pad" ? () => { seqStop(); selectEvent(c.songIndex); posSounded = true; } : () => selectEvent(c.songIndex);
           if (mode === "pad") padPress(b, choose);
-          else onPress(b, choose);
+          else onPress(b, () => {   // a tap on a chord in the panel also sounds it (not on rests, while editing, or over tempo playback)
+            choose();
+            if (!c.rest && !editMode && !playing && !seq) setPlaying(true);
+          });
           padButtons.push({ b, ns, ch, name: c.name || "", nameEl, notesEl, deg: r.deg, songIndex: c.songIndex, num: c.num, rest: c.rest, vowel: c.vowel, voicing: c.voicing, rnEl, barEl });
           if (mode === "panel" && editMode && (c.songIndex !== undefined || typeof c.custom === "number")) {
             const ed = el("span", { class: "pedit" });
@@ -3292,7 +3304,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     drawChart(an, Fs, f0s, shown);
     renderScore(shown);
     renderRings(an, nV, shown);
-    renderPlayStatus(shown); markPlayUi();
+    renderPlayStatus(shown); renderBarChord(); markPlayUi();
     // the audio engine prepares an extra sine for the strongest overtones, whatever the threshold
     // (set before the song tab draws, so its wave spectrum shows this chord and not the one before)
     if (!soft) last = { f0s, Fs, active, cands: an.rings.slice(0, 16) };
@@ -3432,6 +3444,10 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
       b.querySelector(".vr").textContent = r ? `${r.name} ${fmtRel(r.rel, 0)}` : "·";
       b.setAttribute("aria-label", `samoglasnik ${b.dataset.v}${r ? `, zvono ${r.name} ${fmtRel(r.rel, 0)} dB` : ", bez zvona"}`);
     });
+  }
+  function renderBarChord() {
+    const nm = knownName(notes), box = $("barChord"); box.innerHTML = "";
+    box.append(el("b", { text: nm ? chordLabel(nm) : "akord" }), el("span", { text: `${$("transChord").textContent} · /${state.vowel}/` }));
   }
   function renderPlayStatus(shown) {
     const box = $("puStatus"); box.innerHTML = "";
