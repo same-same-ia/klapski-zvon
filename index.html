@@ -526,9 +526,10 @@ details.more > .field + .field { margin-top: 14px; }
 .sp-fund-lab .mini { padding: 1px 6px; font-size: 0.72rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
 .sp-sl .mono { font-size: 0.78rem; color: var(--muted); text-align: right; min-width: 3.4rem; }
 .sp-sl input { margin: 0; min-width: 0; }
-.sp-r2 .sp-cut { grid-column: 1 / -1; grid-template: "lab val keep" auto "sl sl keep" auto / minmax(0, 1fr) auto auto; gap: 0 8px; }
+.sp-r2 .sp-cut { grid-column: 1 / -1; grid-template: "lab val sweep keep" auto "sl sl sweep keep" auto / minmax(0, 1fr) auto auto auto; gap: 0 8px; }
 .sp-cut .label { grid-area: lab; } .sp-cut .mono { grid-area: val; } .sp-cut input { grid-area: sl; }
-.sp-cut .mini { grid-area: keep; min-height: 40px; width: 4.9rem; line-height: 1.15; padding: 2px 4px; font-size: 0.78rem; }
+.sp-cut #spSweep { grid-area: sweep; } .sp-cut #spCutKeep { grid-area: keep; }
+.sp-cut .mini { min-height: 40px; width: 4.9rem; line-height: 1.15; padding: 2px 4px; font-size: 0.78rem; }
 .sp-wave-box { position: relative; flex: 1 1 auto; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 /* the picture fills whatever height the strip leaves (the drawer reads the canvas size) */
 #spWave { position: absolute; inset: 8px; display: block; width: calc(100% - 16px); height: calc(100% - 16px); cursor: pointer; touch-action: manipulation; }
@@ -848,7 +849,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
         <div class="sp-r2">
           <label class="sp-sl"><span class="label">Formanti</span><input id="spShift" type="range" min="-20" max="20" step="1" value="0" aria-label="Pomak svih formanata"><span class="mono" id="spShiftTxt">0 %</span></label>
           <div class="sp-sl"><span class="label sp-fund-lab"><span>Osnovni<span class="wide-only"> tonovi</span></span><button class="mini" id="spOct" aria-pressed="false" aria-label="Isključi osnovne tonove i njihovu oktavu (2. harmonik)">bez f i 2f</button></span><input id="spFund" type="range" min="-42" max="12" step="1" value="0" aria-label="Glasnoća osnovnih (pjevanih) tonova"><span class="mono" id="spFundTxt">0 dB</span></div>
-          <div class="sp-sl sp-cut"><span class="label">Utišaj odozdo</span><input id="spCut" type="range" min="28" max="102" step="1" value="28" aria-label="Utišaj alikvote odozdo do ove visine"><span class="mono" id="spCutTxt">isklj.</span><button class="mini" id="spCutKeep" aria-pressed="false" title="Vrati glasnoću koju filtar oduzme (najviše 12 dB)">Zadrži glasnoću</button></div>
+          <div class="sp-sl sp-cut"><span class="label" id="spCutLab">Utišaj odozdo</span><input id="spCut" type="range" min="28" max="102" step="1" value="28" aria-label="Utišaj alikvote odozdo do ove visine"><span class="mono" id="spCutTxt">isklj.</span><button class="mini" id="spSweep" aria-pressed="false" title="Svaki akord počne samo visokim alikvotima i postupno se otvori do punog zvuka">Otvaraj postupno</button><button class="mini" id="spCutKeep" aria-pressed="false" title="Vrati glasnoću koju filtar oduzme (najviše 12 dB)">Zadrži glasnoću</button></div>
         </div>
       </div>
       <div class="sp-chart" id="spChart" hidden>
@@ -1065,7 +1066,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   };
 
   // ---------- state ----------
-  const state = { cutKeep: false, schema: 2, chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, songPos: 0, playMode: "hold", names: "abc", tab: "analiza", specOpen: true, muted: [], custom: { m: {}, f: {} }, fundDb: 0, cents: [], axis: "log", pin: null, vpt: null, vchart: false, songZoom: 0.8, noOct: false, hum: "", lowCut: 28 };
+  const state = { cutKeep: false, sweep: false, sweepFrom: 95, schema: 2, chord: "As es as c1", trans: 0, vowel: "u", tuning: "just", set: "m", shift: 0, a4: 440, tapMode: "hold", levels: [], thr: -24, lowBass: false, bank: "common", lib: [], songs: [], song: null, songPos: 0, playMode: "hold", names: "abc", tab: "analiza", specOpen: true, muted: [], custom: { m: {}, f: {} }, fundDb: 0, cents: [], axis: "log", pin: null, vpt: null, vchart: false, songZoom: 0.8, noOct: false, hum: "", lowCut: 28 };
   // ?test (tests/run.html) keeps its data under its own key and exposes internals as window.KZ_TEST
   const TEST = new URLSearchParams(location.search).has("test");
   const KEY = TEST ? "klapski-zvon-test" : "klapski-zvon-v1";
@@ -1129,6 +1130,8 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     pick("noOct", x => typeof x === "boolean");
     pick("cutKeep", x => typeof x === "boolean");
     pick("lowCut", x => isInt(x, 28, 102));
+    pick("sweep", x => typeof x === "boolean");
+    pick("sweepFrom", x => isInt(x, 28, 102));
     pick("hum", x => HUMS.includes(x));
     if (o.vpt && typeof o.vpt === "object" && isNum(o.vpt.f1, 150, 1200) && isNum(o.vpt.f2, 400, 3200)) r.vpt = { f1: o.vpt.f1, f2: o.vpt.f2 };
     if (Array.isArray(o.cents)) r.cents = o.cents.slice(0, 7).map(x => (isNum(x, -50, 50) ? x : 0));
@@ -1227,9 +1230,9 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
           if (o.loop() && song.chords.some(e => !e.rest)) idx = 0;   // the loop goes on from the start of the song
           else { if (prev) stopAt(prev, next); prev = null; seq.running = false; seq.endTime = next; break; }
         }
-        const e = song.chords[idx], t = next;
+        const e = song.chords[idx], t = next, sec = e.rest ? 0 : ticksToSec(e.dur * (e.fermata ? 2 : 1), o.tempo());
         if (e.rest) { if (prev) stopAt(prev, t); prev = null; }
-        else { const rec = { v: o.start(o.packet(idx), t) }; voices.push(rec); if (prev) stopAt(prev, t); prev = rec; }
+        else { const rec = { v: o.start(o.packet(idx), t, sec) }; voices.push(rec); if (prev) stopAt(prev, t); prev = rec; }
         o.onEvent(idx, t);
         next = t + ticksToSec(e.dur * (e.fermata ? 2 : 1), o.tempo());
         idx++;
@@ -1305,7 +1308,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     }
   } catch (e) { /* storage unavailable */ }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ schema: 2, chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, songPos: state.songPos, playMode: state.playMode, names: state.names, tab: state.tab, specOpen: state.specOpen, custom: state.custom, fundDb: state.fundDb, cents: state.cents, axis: state.axis, pin: state.pin, vpt: state.vpt, vchart: state.vchart, songZoom: state.songZoom, noOct: state.noOct, lowCut: state.lowCut, hum: state.hum, cutKeep: state.cutKeep })); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ schema: 2, chord: state.chord, trans: state.trans, vowel: state.vowel, tuning: state.tuning, set: state.set, shift: state.shift, a4: state.a4, tapMode: state.tapMode, levels: state.levels, thr: state.thr, lowBass: state.lowBass, bank: state.bank, lib: state.lib, songs: state.songs, song: state.song, songPos: state.songPos, playMode: state.playMode, names: state.names, tab: state.tab, specOpen: state.specOpen, custom: state.custom, fundDb: state.fundDb, cents: state.cents, axis: state.axis, pin: state.pin, vpt: state.vpt, vchart: state.vchart, songZoom: state.songZoom, noOct: state.noOct, lowCut: state.lowCut, hum: state.hum, cutKeep: state.cutKeep, sweep: state.sweep, sweepFrom: state.sweepFrom })); } catch (e) { /* ignore */ }
   }
 
   // ---------- music helpers ----------
@@ -1929,11 +1932,25 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // "Utišaj odozdo": partials below a pitch fade out, as if a filter outside the singers took them; the edge is soft,
   // from full at the cut to silent half an octave lower (smoothstep on the octave scale). 28 = off, 102 ≈ 3 kHz.
   const CUT_OFF = 28;
-  const cutHz = () => (spektarOn() && state.lowCut > CUT_OFF ? etHz(state.lowCut, state.a4) : 0);
+  const cutHz = () => (spektarOn() && !state.sweep && state.lowCut > CUT_OFF ? etHz(state.lowCut, state.a4) : 0);
   function cutGain(f) {
     const fc = cutHz(); if (!fc) return 1;
     const x = 1 + 2 * Math.log2(f / fc);
     return x >= 1 ? 1 : x <= 0 ? 0 : x * x * (3 - 2 * x);
+  }
+  // "Otvaraj postupno": instead of standing still, the cut slides down through every chord, from its high overtones
+  // to the full sound. A real high-pass filter does it (four biquads, 48 dB per octave, moving on the audio clock), so
+  // nothing is swapped while it moves. It is open after SWEEP_PART of the chord; the rest is the full chord to listen to.
+  const SWEEP_FROM = 95, SWEEP_PART = 0.8, SWEEP_HELD = 5;   // ≈ 2000 Hz; a held chord has no length: 5 s
+  const SWEEP_Q = [1, 3, 5, 7].map(k => 20 * Math.log10(1 / (2 * Math.cos(k * Math.PI / 16))));   // Butterworth, in dB as Web Audio wants
+  const sweepFrom = () => (spektarOn() && state.sweep ? etHz(state.sweepFrom, state.a4) : 0);
+  const sweepGain = (f, fc) => 1 / Math.sqrt(1 + Math.pow(fc / f, 16));
+  const sweepMakeup = (f0s, Fs, active, fc) => (state.cutKeep ? makeupFor(f0s, Fs, active, f => sweepGain(f, fc)) : 1);
+  // where the moving cut of the sounding chord is now (0 = none), for the picture
+  function sweepHz() {
+    if (!ctx || reduceMotion.matches) return 0;
+    const t = ctx.currentTime, lv = [...seqVs, live].filter(v => v && v.sweep && v.t0 <= t && !(v.stoppedAt <= t)).pop(); if (!lv) return 0;
+    const w = lv.sweep; return w.from * Math.pow(w.to / w.from, Math.min(1, (t - w.t0) / w.sec));
   }
   // "Zadrži glasnoću": how much the cut took from the chord's loudness, worked out ahead from the partials (never
   // measured and corrected afterwards), given back up to a limit. The ear's weighting is K (BS.1770, at 48 kHz).
@@ -1945,14 +1962,16 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     return K_WEIGHT.reduce((g, [b0, b1, b2, a0, a1, a2]) => g * pow(b0, b1, b2) / pow(a0, a1, a2), 1);
   }
   function cutMakeup(f0s, Fs, active) {
-    if (!state.cutKeep || !cutHz()) return 1;
+    return state.cutKeep && cutHz() ? makeupFor(f0s, Fs, active, cutGain) : 1;
+  }
+  function makeupFor(f0s, Fs, active, gainOf) {
     const fg = fundGain(), og = octGain();
     let whole = 0, left = 0;
     f0s.forEach((f0, v) => {
       if (!active[v]) return;
       const g = levelLin(v);
       for (let n = 1; n * f0 <= FMAX; n++) {
-        const f = n * f0, a = g * (n === 1 ? fg : n === 2 ? og : 1) * H(f, Fs) / n, p = a * a * kWeight(f), c = cutGain(f);
+        const f = n * f0, a = g * (n === 1 ? fg : n === 2 ? og : 1) * H(f, Fs) / n, p = a * a * kWeight(f), c = gainOf(f);
         whole += p; left += p * c * c;
       }
     });
@@ -2466,7 +2485,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // soft: called while a level slider is dragged; keeps the voice list, the taps and the running sound
   // ---------- song: analysis per event and the ring line ----------
   // Global settings that change the overtones; part of the cache key, so any change recomputes the line.
-  const settingsKey = () => JSON.stringify([state.trans, state.tuning, state.a4, state.set, state.shift, state.lowBass, state.muted, state.levels, state.thr, state.custom, state.hum, spektarOn() ? [state.fundDb, state.noOct, state.lowCut, state.cents, state.vpt] : 0]);
+  const settingsKey = () => JSON.stringify([state.trans, state.tuning, state.a4, state.set, state.shift, state.lowBass, state.muted, state.levels, state.thr, state.custom, state.hum, spektarOn() ? [state.fundDb, state.noOct, cutHz(), state.cents, state.vpt] : 0]);
   const eventCache = new Map();
   // Analysis of one event (its voicing and vowel, or the current vowel) under the current settings.
   // The packet { f0s, Fs, active, cands } is the same shape as `last`, so the audio engine can play it.
@@ -2907,7 +2926,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     const sg = currentSong(); if (!sg || !sg.chords.length || !audioCtx()) return;
     seqStop(); intonStop(); if (playing) setPlaying(false);
     seq = createSequencer({
-      now: () => ctx.currentTime, start: (p, t) => { const v = buildVoices(t, p); seqVs.push(v); if (seqVs.length > 4) seqVs.shift(); return v; }, stop: stopLive,
+      now: () => ctx.currentTime, start: (p, t, sec) => { const v = buildVoices(t, p, sec); seqVs.push(v); if (seqVs.length > 4) seqVs.shift(); return v; }, stop: stopLive,
       packet: i => analyzeEvent(sg.chords[i]), song: sg, from: Math.max(0, Math.min(from, sg.chords.length - 1)),
       tempo: () => sg.tempo, loop: () => seqLoop, range: partNow, onEvent: (i, t) => seqQueue.push({ i, t })
     });
@@ -3072,7 +3091,16 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   }
   const clusterOn = (c, song) => (song ? !c.sung && ringMarks.has(nearest(c.f, state.a4).midi) : boosted.has(clusterKey(c)));
   let waveCache = null;
+  // While a chord opens, its picture opens with it: the partials below the moving cut are dimmed for this one drawing,
+  // and get their numbers back at once (the lists and the tables go on reading them).
   function drawWave(t) {
+    const fc = sweepHz(); if (!fc) return paintWave(t, cutHz());
+    const D = waveCache || waveData(); if (!D) return;
+    const kept = [];
+    for (const x of [...D.parts, ...D.cl]) { const d = 20 * Math.log10(sweepGain(x.f, fc)); kept.push([x, x.db, x.rel]); x.db += d; if (x.rel !== undefined) x.rel += d; }
+    try { paintWave(t, fc); } finally { for (const [x, db, rel] of kept) { x.db = db; if (rel !== undefined) x.rel = rel; } }
+  }
+  function paintWave(t, fc) {
     const view = waveView(); if (!view) return;
     const wv = view.cv, song = view.song;
     if (!t || !waveCache) { waveCache = waveData(); waveColors(); }
@@ -3234,7 +3262,6 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
       cx.globalAlpha = 1;
     }
     // "Utišaj odozdo": a line at the cut across both panels; below it the waves have faded
-    const fc = cutHz();
     if (fc && inR(fc)) {
       const y = Math.round(yOf(fc));
       cx.fillStyle = wcol.accent; cx.globalAlpha = 0.9;
@@ -3581,7 +3608,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     $("spShift").value = state.shift; $("spShiftTxt").textContent = $("shiftTxt").textContent;
     $("spFund").value = state.fundDb; $("spFundTxt").textContent = state.noOct ? "isklj." : fundFmt(state.fundDb);
     $("spOct").setAttribute("aria-pressed", String(!!state.noOct));
-    $("spCut").value = state.lowCut; $("spCutKeep").setAttribute("aria-pressed", String(!!state.cutKeep)); $("spCutTxt").textContent = state.lowCut > CUT_OFF ? `${Math.round(etHz(state.lowCut, state.a4))} Hz` : "isklj.";
+    $("spCut").value = state.sweep ? state.sweepFrom : state.lowCut; $("spCutLab").textContent = state.sweep ? "Otvaraj od" : "Utišaj odozdo"; $("spSweep").setAttribute("aria-pressed", String(!!state.sweep)); $("spCutKeep").setAttribute("aria-pressed", String(!!state.cutKeep)); { const m = state.sweep ? state.sweepFrom : state.lowCut; $("spCutTxt").textContent = state.sweep || m > CUT_OFF ? `${Math.round(etHz(m, state.a4))} Hz` : "isklj."; }
     markSpPlay(); renderSpSong(); renderSpPresets();
     try { renderSpScore(an, Fs, f0s); } catch (e) { $("spScore").textContent = "Notni zapis se nije mogao nacrtati."; }
     renderSpStats(an); renderSpFormants(Fs);
@@ -3863,8 +3890,12 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   $("spOct").addEventListener("click", () => { state.noOct = !state.noOct; update({ keepVoices: true }); });
   // the cut glides: the chord or song that sounds takes the new filter in place, without starting again
   const glide = { keepVoices: true, liveTimbre: true };
-  $("spCut").addEventListener("input", () => { state.lowCut = +$("spCut").value; update(glide); });
-  $("spCut").addEventListener("dblclick", () => { state.lowCut = CUT_OFF; update(glide); });
+  // with "Otvaraj postupno" on, the slider says where each chord starts to open; a held chord then starts again,
+  // a song takes it from its next chord on
+  const setCut = v => { if (state.sweep) { state.sweepFrom = v; update({ keepVoices: true }); } else { state.lowCut = v; update(glide); } };
+  $("spCut").addEventListener("input", () => setCut(+$("spCut").value));
+  $("spCut").addEventListener("dblclick", () => setCut(state.sweep ? SWEEP_FROM : CUT_OFF));
+  $("spSweep").addEventListener("click", () => { state.sweep = !state.sweep; update(seq ? glide : { keepVoices: true }); });
   $("spCutKeep").addEventListener("click", () => { state.cutKeep = !state.cutKeep; update(glide); });
   // the degree table sits in the left column on a computer, and inside the picture's screen on a phone
   const spNarrow = matchMedia("(max-width: 860px)");
@@ -4118,11 +4149,13 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   // Each shown overtone has an extra sine at its frequency, silent until tapped; in phase with the partials it sits on.
   const BOOST_VOICE = 2.5, BOOST_RING = 2;
   let ctx = null, playing = false, live = null, restartTimer = null;
-  function buildVoices(when, pkt = last) {
+  function buildVoices(when, pkt = last, sec = SWEEP_HELD) {
     const { f0s, Fs, active, cands } = pkt;
     const out = ctx.createGain(); out.gain.setValueAtTime(0, when);
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6;
-    out.connect(comp); comp.connect(ctx.destination);
+    const sweep = pkt.plain ? null : sweepNodes(when, pkt, sec * SWEEP_PART);
+    if (sweep) { out.connect(sweep.first); sweep.last.connect(comp); } else out.connect(comp);
+    comp.connect(ctx.destination);
     let total = 0; const oscs = [], voiceGains = [], voiceOscs = [], ringGains = new Map();
     f0s.forEach((f0, v) => {
       if (!active[v]) return;
@@ -4145,7 +4178,21 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
     });
     const level = total > 0 ? 0.32 / total * cutMakeup(f0s, Fs, active) : 0;
     out.gain.linearRampToValueAtTime(level, when + 0.12);
-    return { out, comp, oscs, level, t0: when, voiceGains, voiceOscs, ringGains, f0s, Fs, active };
+    return { out, comp, oscs, level, t0: when, voiceGains, voiceOscs, ringGains, f0s, Fs, active, sweep };
+  }
+  // The moving filter of one chord: even steps in pitch, from the chosen height to an octave below the lowest voice.
+  function sweepNodes(when, { f0s, Fs, active }, sec) {
+    const from = sweepFrom(), to = Math.min(...f0s.filter((f, v) => active[v])) / 2; if (!(from > to) || !(sec > 0)) return null;
+    const hps = SWEEP_Q.map(q => {
+      const h = ctx.createBiquadFilter(); h.type = "highpass"; h.Q.value = q; h.frequency.value = from;
+      h.frequency.setValueAtTime(from, when); h.frequency.exponentialRampToValueAtTime(to, when + sec); return h;
+    });
+    const keep = ctx.createGain(), N = 24; hps.reduce((a, b) => { a.connect(b); return b; }).connect(keep);
+    if (state.cutKeep) for (let k = 0; k <= N; k++) {
+      const g = sweepMakeup(f0s, Fs, active, from * Math.pow(to / from, k / N));
+      if (k) keep.gain.linearRampToValueAtTime(g, when + sec * k / N); else { keep.gain.value = g; keep.gain.setValueAtTime(g, when); }
+    }
+    return { from, to, t0: when, sec, first: hps[0], last: keep };
   }
   // One voice's tone: partials 1/n through the vowel filter, the fundamental scaled by the Spektar slider.
   // norm is its loudness with the fundamental at full strength: the chord is levelled by that, so lowering or
@@ -4266,7 +4313,7 @@ table.sp-ftab th { color: var(--muted); font-weight: 600; }
   update();
 
   if (TEST) window.KZ_TEST = {
-    ctx: () => ctx, partRange, partStep, partNow, partMark, partPick: partPickNow, intonSteps, intonOn, intonStart, intonCount: () => intonAll.length, intonVoicesOn: () => intonAll.filter(x => x.running).length, NAMES, mutedText, state, update, cutHz, cutGain, cutMakeup, kWeight, seqVs: () => seqVs, live: () => live, $, selectEvent, keyName, lastScoreAbc: () => lastScoreAbcText, waveHits: () => waveHits, ringMarks: () => [...ringMarks], ringOn, toggleRingMark, seqLoop: () => seqLoop, waveCacheF0: () => (waveCache ? waveCache.f0s.join(",") : ""), waveData, waveAnimating: () => !!waveRaf, gainAt, lastSongAbc: () => lastAbc, createSequencer, seqRunning, seqStart, seqStop, stepSong, showTab, songHits: () => songHitList, songLines: () => songTuneLines, songAbc, analyzeEvent, ringLine, settingsKey, abcNote, loadSaved, normEvent, normSong, eventTimes, ticksToSec, nextSung, noteValues, barSplit,
+    ctx: () => ctx, partRange, partStep, partNow, partMark, partPick: partPickNow, intonSteps, intonOn, intonStart, intonCount: () => intonAll.length, intonVoicesOn: () => intonAll.filter(x => x.running).length, NAMES, mutedText, state, update, cutHz, sweepHz, sweepFrom, sweepMakeup, drawWave, cutGain, cutMakeup, kWeight, seqVs: () => seqVs, live: () => live, $, selectEvent, keyName, lastScoreAbc: () => lastScoreAbcText, waveHits: () => waveHits, ringMarks: () => [...ringMarks], ringOn, toggleRingMark, seqLoop: () => seqLoop, waveCacheF0: () => (waveCache ? waveCache.f0s.join(",") : ""), waveData, waveAnimating: () => !!waveRaf, gainAt, lastSongAbc: () => lastAbc, createSequencer, seqRunning, seqStart, seqStop, stepSong, showTab, songHits: () => songHitList, songLines: () => songTuneLines, songAbc, analyzeEvent, ringLine, settingsKey, abcNote, loadSaved, normEvent, normSong, eventTimes, ticksToSec, nextSung, noteValues, barSplit,
     boosted: () => [...boosted], openFs, closeFs, fsZoom: () => fsZoom, setFsZoom, fsOn: () => fsOn, liveRetune, pointFs, ptOn, waveGeom, retimbre, spScoreAbc: () => spScoreAbc, spHits: () => spHits, keyStats, chartStems: () => chartStems, chartKeys: () => chartKeys, chartFrame, chartRaf: () => chartRaf, tryVowel: () => tryVowel, cur: () => cur, chordText, curChord, parseChord, noteName, fundGain, centsOf,
     get playing() { return playing; },
     get lastShown() { return lastShown; }
